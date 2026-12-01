@@ -24,6 +24,16 @@ After completing the game, players should be able to trace a short program’s d
 4. **Pipeline Challenges:** instruction overlap, forwarding, branch flushes, load-use hazards, and scheduling.
 5. **CPU Capstone:** trace values through registers, memory, cache, the ALU, and a pipelined instruction sequence.
 
+## Chapter themes
+
+Every chapter stays at twilight, with its own season and a constellation that draws its topic:
+
+1. Spring blossoms, with a CPU chip constellation.
+2. Summer fireflies, with data moving between two stores.
+3. Autumn leaves and pumpkins, with stacked cache and memory levels.
+4. Winter snow, with staggered pipeline stages.
+5. A summit night with trail lanterns, a flag, and a capstone star.
+
 ## Development
 
 - Built with HTML, CSS, and vanilla JavaScript. The repository root is the game entry point.
