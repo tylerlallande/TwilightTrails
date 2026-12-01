@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=chapter-hints" />
+  <link rel="stylesheet" href="styles.css?v=progressive-hints" />
 </head>
 <body>
   <header class="topbar">
@@ -30,14 +30,14 @@
         <h1 id="mission-title"></h1>
         <p class="brief" id="brief-copy"></p>
         <p class="goal"><b>Goal</b> <span id="brief-goal"></span></p>
-        <details class="hint"><summary>Need a hint?</summary><p id="hint-text"></p><p id="brief-hint"></p></details>
         <div class="builder-head"><h2>Your program</h2><button class="link" id="reset-code" type="button">Clear</button></div>
         <div class="instruction-builder" id="instruction-builder"></div>
         <details class="manual-code" id="manual-code"><summary>Type the code instead</summary><div class="editor-wrap"><div class="line-numbers" id="line-numbers">1</div><textarea id="code-editor" aria-label="Write assembly code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></details>
       </div>
       <div class="run-dock">
         <div class="console" id="console" aria-live="polite"></div>
-        <div class="run-row"><button class="link" id="show-solution" type="button">Reveal an example</button><button class="run-button" id="run-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">Run code</button></div>
+        <div class="hint-panel" id="hint-panel" hidden aria-live="polite"><p class="hint-label" id="hint-label">Example hint</p><p id="hint-text"></p><p id="brief-hint"></p></div>
+        <div class="run-row"><button class="link" id="hint-button" type="button" aria-expanded="false" aria-controls="hint-panel">Need a hint?</button><button class="run-button" id="run-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">Run code</button></div>
       </div>
     </section>
 
@@ -136,6 +136,6 @@
     <p id="restart-confirm-copy">Your stage progress will be reset and the game will return to stage 1.</p>
     <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
-  <script src="app.js?v=chapter-hints"></script>
+  <script src="app.js?v=progressive-hints"></script>
 </body>
 </html>

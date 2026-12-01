@@ -72,6 +72,33 @@ const chapterFiveLevels = [
  makeLesson({name:'When more cores stop helping',short:'Scaling limits',region:'THE SCALING RIDGE',title:'Find the serial limit.',subtitle:'Serial work limits parallel speedup.',objective:'Compare three parallel work units with one serial unit to estimate the two-core speedup.',skill:'Amdahl’s law',goal:'Account for the part that cannot run in parallel.',brief:'A narrow path remains',description:'Adding cores only speeds up parallel work. With one quarter of the task serial and three quarters parallel, two cores give an ideal speedup of about 1.6×, not 2×.',hint:'Example: compare 9 parallel units with 1 serial unit across two cores. The serial share still limits total speedup.',briefHint:'Amdahl’s law estimates speedup from the serial fraction and the number of cores. Apply that relationship to the task’s proportions.',code:'PARALLEL_WORK 3\nSERIAL_WORK 1',check:s=>{const a=s.search(/\bparallel_work\s+3\b/),b=s.search(/\bserial_work\s+1\b/);return a>=0&&b>a},feedback:'Three quarters can use two cores, but one quarter stays serial. Amdahl’s law limits ideal speedup to about 1.6×.',readout:'2 CORES · IDEAL 1.6×'}),
 ];
 levels=[...levels,...chapterFourLevels,...chapterFiveLevels];
+const strongerHints=[
+ 'Use MOV: the first operand is the destination register, and the second is the value. Take both from the goal.',
+ 'Plan two lines: move the requested value into R1, then add R1 to itself and put the result in R2.',
+ 'Use three steps: create the value, store that register at the named address, then load that address into a different register.',
+ 'Read the target location, access a different one, then read the target again. Keep the two target reads identical.',
+ 'Set both registers to the same value, compare them, and branch to the cabin when the comparison is equal.',
+ 'Choose LOAD. Its destination should be R1 and its memory address should match the requested location.',
+ 'Move the requested value into a register, STORE it at the task address, then LOAD that same address into another register.',
+ 'Use two LOADs: put the first word in R1 and its neighbor in R2.',
+ 'Read the first address, read a different address, then read the first address again.',
+ 'MOV the requested new value into R1, STORE it at the named address, then LOAD that address into R2.',
+ 'Load the needed value, put one NOP after the load, use the value in ADD, then store the result.',
+ 'Prepare two independent input registers first; after both are ready, ADD them into R3.',
+ 'MOV the value into R1, then use R1 for both ADD inputs and place the sum in R2.',
+ 'Prepare the equal values in R1 and R2, compare those registers, and use BEQ with the cabin label.',
+ 'LOAD R1, place independent work before the dependent ADD, then STORE the ADD result.',
+ 'Use the virtual-memory read instruction, VLOAD. Its destination and virtual address both come from the goal.',
+ 'Replace the virtual page number with the physical frame number. Keep the offset unchanged.',
+ 'Look up the requested virtual page number in the TLB; this stage’s mapping is already cached.',
+ 'First check the TLB for the page. On a miss, walk the page table for that same page; a valid mapping is not a fault.',
+ 'Handle the missing page, map that same virtual page to a frame, then retry the original virtual address.',
+ 'Use a parallel loop over the full independent range and assign it to two cores.',
+ 'Spawn CORE1 on the second half of the items. Join CORE1 before using its result.',
+ 'Picture both cores reading the shared counter before either writes. The second write can erase the first increment.',
+ 'Use one atomic increment operation on the shared counter with both cores requesting it.',
+ 'Record the parallel and serial portions separately. Divide the parallel fraction across two cores, then add the serial fraction.'
+];
 const chapterThreeChoices=[
  [{prompt:'Choose independent work for the first register.',answer:'MOV R1, 2',options:['MOV R2, 2','LOAD R1, [0x10]','ADD R1, R1, R1']},{prompt:'Prepare the second value.',answer:'MOV R2, 3',options:['MOV R1, 3','LOAD R2, [0x14]','ADD R2, R1, R1']},{prompt:'Add both values into R3.',answer:'ADD R3, R1, R2',options:['ADD R2, R1, R1','SUB R3, R1, R2','ADD R3, R2, R2']}],
  [{prompt:'Create the value that will be forwarded.',answer:'MOV R1, 4',options:['MOV R2, 4','MOV R1, 2','LOAD R1, [0x10]']},{prompt:'Use R1 immediately in the ALU.',answer:'ADD R2, R1, R1',options:['ADD R1, R2, R2','SUB R2, R1, R1','ADD R2, R1, R2']}],
@@ -95,7 +122,7 @@ const chapterFiveChoices=[
 instructionChoices=[...foundationChoices.slice(0,5),...chapterTwoChoices,foundationChoices[5],...chapterThreeChoices,...chapterFourChoices,...chapterFiveChoices];
 let selectedChoices = [];
 let activeOptions = [];
-let exampleRevealed = false;
+let failedAttempts = 0;
 let audioContext = null;
 let musicGain = null;
 let effectsGain = null;
@@ -308,15 +335,17 @@ function loadStage(index){
   const level=levels[index];
   $('skill-label').textContent=level.skill;
   $('mission-title').textContent=level.title; $('brief-copy').textContent=level.description; $('brief-goal').textContent=level.objective;
-  $('hint-text').textContent=level.hint; $('brief-hint').textContent=level.briefHint;
+  failedAttempts=0;
+  $('hint-text').textContent=level.hint; $('brief-hint').textContent=level.briefHint; $('hint-label').textContent='Example hint';
+  $('hint-panel').hidden=true; $('hint-button').setAttribute('aria-expanded','false'); $('hint-button').textContent='Need a hint?';
   $('level-name').textContent=level.name; $('level-subtitle').textContent=level.subtitle;
-  document.querySelector('.hint').open=false; $('manual-code').open=false;
+  $('manual-code').open=false;
   prepareChoices(); resetCode(); renderRoute(); $('mission-scroll').scrollTop=0;
 }
 function setRunButton(label,disabled=false){ $('run-button').textContent=label; $('run-button').disabled=disabled; }
 function say(message,kind=''){ $('console').className=`console ${kind}`; $('console').textContent=message; }
 function resetMachine(){ stopTimers(); solved=false; hasRun=false; cycle=0; setRunButton('Run code'); renderMachine(); }
-function resetCode(){ selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1); exampleRevealed=false; $('code-editor').value=''; updateLines(); renderBuilder(); resetMachine(); say('Choose an instruction for each step, then run your code.'); }
+function resetCode(){ selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1); $('code-editor').value=''; updateLines(); renderBuilder(); resetMachine(); say('Choose an instruction for each step, then run your code.'); }
 // Any edit after a run clears the old result so the screen never shows stale state.
 function edited(){ if(hasRun||solved||running){resetMachine();say('Program changed. Run it again to see the result.')} }
 
@@ -326,7 +355,7 @@ function prepareChoices(){
 function renderBuilder(){
  const groups=instructionChoices[currentLevel];
  $('instruction-builder').innerHTML=groups.map((group,i)=>`<fieldset class="choice-step ${selectedChoices[i]>=0?'filled':''}"><legend><i>${i+1}</i>${group.prompt}</legend><div>${activeOptions[i].map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${option}</code></button>`).join('')}</div></fieldset>`).join('');
- $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.step),choice=Number(button.dataset.choice);selectedChoices[step]=choice;exampleRevealed=false;playSound('select');edited();renderBuilder();$('instruction-builder').querySelector(`[data-step="${step}"][data-choice="${choice}"]`).focus({preventScroll:true});$('code-editor').value=selectedChoices.map((c,i)=>c<0?'':activeOptions[i][c]).filter(Boolean).join('\n');updateLines()}));
+ $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.step),choice=Number(button.dataset.choice);selectedChoices[step]=choice;playSound('select');edited();renderBuilder();$('instruction-builder').querySelector(`[data-step="${step}"][data-choice="${choice}"]`).focus({preventScroll:true});$('code-editor').value=selectedChoices.map((c,i)=>c<0?'':activeOptions[i][c]).filter(Boolean).join('\n');updateLines()}));
 }
 function updateLines(){const n=$('code-editor').value.split('\n').length;$('line-numbers').innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>')}
 
@@ -382,7 +411,7 @@ function play(){
 
 function runCode(){
  if(running||solved)return;
- if(selectedChoices.some(choice=>choice<0)&&!$('manual-code').open&&!exampleRevealed){say('Choose one instruction for every step, or type your own code.','error');return}
+ if(selectedChoices.some(choice=>choice<0)&&!$('manual-code').open){say('Choose one instruction for every step, or type your own code.','error');return}
  const code=$('code-editor').value.toLowerCase().replace(/\/\/.*$/gm,'');
  const attemptedLevel=currentLevel;
  resetMachine(); running=true; setRunButton('Running…',true);
@@ -391,7 +420,7 @@ function runCode(){
  checkTimer=setTimeout(()=>{
    running=false;
    const level=levels[attemptedLevel];
-   if(!level.check(code)){playSound('error');say('Not quite yet. Check each instruction and its order, then run again.','error');setRunButton('Run code');return}
+   if(!level.check(code)){failedAttempts++;playSound('error');setRunButton('Run code');if(failedAttempts>=4){showStrongerHint();say('A stronger hint is now shown below.','error')}else say('Not quite yet. Check each instruction and its order, then run again.','error');return}
    solved=true; playSound('success'); say(level.feedback,'success');
    const chapter=chapterOfLevel(attemptedLevel),localStage=attemptedLevel-chapterStart(chapter);
    if(localStage>=progress.completedByChapter[chapter]){
@@ -407,7 +436,9 @@ function runCode(){
 }
 $('run-button').addEventListener('click',()=>{if(solved){loadStage(Math.min(currentLevel+1,levels.length-1));window.scrollTo({top:0});return}runCode()});
 $('reset-code').addEventListener('click',resetCode);
-$('show-solution').addEventListener('click',()=>{edited();exampleRevealed=true;$('manual-code').open=true;$('code-editor').value=levels[currentLevel].code;updateLines();say('Example revealed. Edit it or run it to see what the CPU does.');$('manual-code').scrollIntoView({block:'nearest'})});
+function showStrongerHint(){$('hint-label').textContent='Stronger hint · after 4 tries';$('hint-text').textContent=strongerHints[currentLevel];$('brief-hint').textContent='Use that structure with the exact details from the goal.';$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true')}
+function toggleHint(){if($('hint-panel').hidden){if(failedAttempts>=4)showStrongerHint();else{$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true')}}else{$('hint-panel').hidden=true;$('hint-button').setAttribute('aria-expanded','false')}}
+$('hint-button').addEventListener('click',toggleHint);
 $('code-editor').addEventListener('input',()=>{edited();updateLines()});
 $('code-editor').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=e.target,s=a.selectionStart;a.setRangeText('    ',s,a.selectionEnd,'end');updateLines()}});
 $('step-back').addEventListener('click',()=>{pause();cycle=Math.max(1,cycle-1);renderMachine()});
