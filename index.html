@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=progressive-hints" />
+  <link rel="stylesheet" href="styles.css?v=cpu-chapters-2026-12" />
 </head>
 <body>
   <header class="topbar">
@@ -25,8 +25,8 @@
   <main class="game">
     <section class="mission" aria-labelledby="mission-title">
       <div class="mission-scroll" id="mission-scroll">
-        <nav class="chapter-menu" aria-label="Chapter menu"><p>YOUR TRAIL</p><ol id="chapter-menu-list"><li><span class="chapter-menu-item current"><span class="chapter-menu-title">1. CPU Foundations</span><span class="chapter-menu-status">5 stages · Current chapter</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">2. Memory &amp; Storage</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 1 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">3. Pipeline &amp; Performance</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 2 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">4. Virtual Memory</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 3 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">5. Parallelism &amp; Multicore</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 4 to unlock</span></span></li></ol></nav>
-        <p class="stage-meta"><span id="chapter-count">CHAPTER 1 · CPU FOUNDATIONS · STAGE 1 OF 5</span><span id="skill-label"></span></p>
+        <nav class="chapter-menu" aria-label="Chapter menu"><p>YOUR TRAIL</p><ol id="chapter-menu-list"><li><span class="chapter-menu-item current"><span class="chapter-menu-title">1. CPU Basics</span><span class="chapter-menu-status">5 stages · Current chapter</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">2. Moving Data</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 1 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">3. Memory Speed</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 2 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">4. Pipeline Challenges</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 3 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">5. CPU Capstone</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 4 to unlock</span></span></li></ol></nav>
+        <p class="stage-meta"><span id="chapter-count">CHAPTER 1 · CPU BASICS · STAGE 1 OF 5</span><span id="skill-label"></span></p>
         <h1 id="mission-title"></h1>
         <p class="brief" id="brief-copy"></p>
         <p class="goal"><b>Goal</b> <span id="brief-goal"></span></p>
@@ -118,7 +118,7 @@
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK GUIDE</div><h2 id="guide-title">How to play</h2></div><button class="close-playground" id="close-guide" type="button" aria-label="Close how to play">×</button></div>
     <ol class="guide-steps"><li><b>Play one chapter at a time</b><span>Each chapter has five stages. Finish all five to unlock the next chapter.</span></li><li><b>Read the task</b><span>The brief explains the computer concept and what your instruction sequence needs to do.</span></li><li><b>Build your sequence</b><span>Choose one suggested instruction at each step, or open the editor to type.</span></li><li><b>Run and learn</b><span>Watch instructions move through the datapath. After each chapter, continue, choose an unlocked chapter, or replay the chapter.</span></li></ol>
-    <p class="guide-objective">The chapters cover CPU foundations, memory and storage, and pipeline performance.</p>
+    <p class="guide-objective">Trace data through the CPU, memory, cache, and pipeline; explain how locality and scheduling affect execution.</p>
     <div class="guide-tip"><span>♪</span><span>Ambient music and interface sounds start enabled. Use the header button to mute or turn them back on.</span></div>
   </dialog>
   <dialog class="finish-dialog" id="finish-dialog" aria-labelledby="finish-title">
@@ -136,6 +136,6 @@
     <p id="restart-confirm-copy">Your stage progress will be reset and the game will return to stage 1.</p>
     <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
-  <script src="app.js?v=progressive-hints"></script>
+  <script src="app.js?v=cpu-chapters-2026-12"></script>
 </body>
 </html>

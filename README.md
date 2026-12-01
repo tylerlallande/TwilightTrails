@@ -1,10 +1,10 @@
 # Twilight Trails
 
-Twilight Trails is a five-chapter browser game about CPU foundations, memory and storage, pipeline performance, virtual memory, and parallelism. Each chapter has five stages. Solve challenges by selecting suggested assembly instructions, run your sequence, and watch the CPU datapath respond in a misty Pacific Northwest night.
+Twilight Trails is a five-chapter browser game about how a CPU processes instructions and data. Each chapter has five stages. Solve challenges by selecting suggested assembly instructions, run your sequence, and watch the CPU datapath respond in a misty Pacific Northwest night.
 
 ## Learning objective
 
-After completing the game, players should be able to explain the instruction cycle and ALU operations, read and update memory by address, recognize cache reuse, describe pipeline overlap, forwarding, branch flushes, and hazard scheduling; explain address translation, TLBs, page tables, and page faults; and reason about multicore races, synchronization, and speedup limits.
+After completing the game, players should be able to trace a short program’s data through CPU registers, the ALU, memory, and cache, and explain how cache reuse and instruction scheduling affect execution in a pipelined CPU.
 
 ## How to play
 
@@ -18,17 +18,17 @@ After completing the game, players should be able to explain the instruction cyc
 
 ## The chapters
 
-1. **CPU Foundations:** instruction cycle, registers and ALU, moving data, cache basics, and conditional branches.
-2. **Memory & Storage:** addresses, memory reads and writes, neighboring words, cache locality, and updating stored values.
-3. **Pipeline & Performance:** load-use hazards, overlapping work, forwarding, branch flushes, and scheduling around data delays.
-4. **Virtual Memory:** virtual addresses, page numbers and offsets, TLB hits and misses, page-table walks, and page faults.
-5. **Parallelism & Multicore:** splitting work across cores, joining workers, race conditions, atomic updates, and Amdahl’s law.
+1. **CPU Basics:** CPU instruction cycle, registers, and ALU operations.
+2. **Moving Data:** registers, memory addresses, loads, stores, and stored values.
+3. **Memory Speed:** cache hits and misses, repeated access, and spatial and temporal locality.
+4. **Pipeline Challenges:** instruction overlap, forwarding, branch flushes, load-use hazards, and scheduling.
+5. **CPU Capstone:** trace values through registers, memory, cache, the ALU, and a pipelined instruction sequence.
 
 ## Development
 
 - Built with HTML, CSS, and vanilla JavaScript. The repository root is the game entry point.
 - No external JavaScript libraries, server, or build process.
-- The pipeline animation replays a fixed trace for each stage's required sequence (see `traces` in `app.js`). It assumes data forwarding, resolves branches in EX, and shows an illustrative two-cycle cache miss penalty.
+- The pipeline animation replays a fixed trace for each stage's required sequence (see `traces` in `app.js`). It assumes data forwarding, resolves branches in EX, and shows an illustrative cache miss penalty. Chapter 3 uses a simplified cache model that retains the demonstrated blocks.
 - The playground checks required instruction patterns for each mission and reports the corresponding simplified CPU behavior. It is an instructional model, not a complete ISA emulator.
 - Per-chapter stage progress and unlocked chapters are saved in browser local storage.
 - `thumbnail.png` is 800 × 450 pixels.
