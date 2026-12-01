@@ -10,6 +10,7 @@ const levels = [
 const $ = id => document.getElementById(id);
 const storeKey = 'twilight-trails-cpu-progress-v1';
 let progress = loadProgress();
+if(progress.completed===levels.length){progress={completed:0};localStorage.setItem(storeKey,JSON.stringify({...progress,version:2}))}
 let currentLevel = Math.min(progress.completed, levels.length - 1);
 const instructionChoices = [
   [{prompt:'Choose an instruction for the register.',answer:'MOV R1, 1',options:['MOV R1, 2','MOV R2, 1','ADD R1, R1, R1']}],
@@ -108,9 +109,13 @@ $('guide-button').addEventListener('click',()=>$('guide-dialog').showModal());
 $('close-guide').addEventListener('click',()=>$('guide-dialog').close());
 $('guide-dialog').addEventListener('click',event=>{if(event.target===$('guide-dialog'))$('guide-dialog').close()});
 $('sound-toggle').addEventListener('click',()=>setSound(!soundOn));
-$('restart-game').addEventListener('click',()=>{progress={completed:0};currentLevel=0;saveProgress();selectedChoices=[];activeOptions=[];exampleRevealed=false;$('playground').hidden=true;$('finish-dialog').close();render();resetScene();window.scrollTo({top:0,behavior:'smooth'})});
+function requestRestart(){if(!$('restart-confirm').open){$('restart-confirm').showModal();$('restart-cancel').focus()}}
+function restartGame(){progress={completed:0};currentLevel=0;saveProgress();selectedChoices=[];activeOptions=[];exampleRevealed=false;$('playground').hidden=true;if($('restart-confirm').open)$('restart-confirm').close();if($('finish-dialog').open)$('finish-dialog').close();render();resetScene();window.scrollTo({top:0,behavior:'smooth'})}
+$('restart-game').addEventListener('click',restartGame);
+$('restart-top').addEventListener('click',requestRestart);
+$('restart-cancel').addEventListener('click',()=>$('restart-confirm').close());
+$('restart-confirm-button').addEventListener('click',restartGame);
 $('finish-dialog').addEventListener('cancel',event=>event.preventDefault());
 $('map-button').addEventListener('click',()=>$('level-list').scrollIntoView({behavior:'smooth',block:'center'}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('playground').hidden){e.preventDefault();runCode()}});
 render();
-if(progress.completed===levels.length)$('finish-dialog').showModal();

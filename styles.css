@@ -176,3 +176,19 @@ main{padding-top:28px}
 .finish-summary small{margin-top:4px;color:#9facbf;font:10px/1.5 var(--body)}
 .finish-dialog .primary-button{min-height:48px;margin:0;font-size:13px}
 @media(max-width:520px){.finish-dialog{padding:25px 20px}.finish-summary{align-items:flex-start}.finish-summary small{font-size:9px}}
+.restart-top{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid rgba(188,207,231,.2);border-radius:999px;background:rgba(255,255,255,.035);color:#cbd4e0;font:500 11px var(--body);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.restart-top>span:first-child{font-size:16px;color:var(--mint);line-height:1}
+.restart-top:hover{background:rgba(155,216,188,.1);border-color:rgba(155,216,188,.5);color:#f4efe7}
+.restart-top:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:720px){.top-stats{gap:6px}.restart-top{min-height:35px;padding-inline:9px;font-size:10px}}
+@media(max-width:390px){.restart-top{width:34px;min-height:34px;padding:0}.restart-label{display:none}}
+.restart-confirm{width:min(440px,calc(100vw - 32px));max-width:none;padding:27px;border:1px solid rgba(195,169,232,.34);border-radius:15px;background:linear-gradient(145deg,#18243a,#0c1424);color:var(--cream);box-shadow:0 28px 100px rgba(0,0,0,.68)}
+.restart-confirm::backdrop{background:rgba(3,7,15,.76);backdrop-filter:blur(7px)}
+.restart-confirm h2{margin:12px 0 8px;font:500 25px/1.15 var(--display);letter-spacing:-.5px}
+.restart-confirm>p{margin:0;color:#b5c0cf;font:12px/1.6 var(--body)}
+.restart-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.secondary-button{min-height:42px;padding:0 14px;border:1px solid rgba(188,207,231,.23);border-radius:8px;background:rgba(255,255,255,.04);color:#d6deea;font:500 11px var(--body);cursor:pointer}
+.secondary-button:hover{background:rgba(255,255,255,.09)}
+.restart-confirm-actions .primary-button{width:auto;min-height:42px;margin:0;padding-inline:15px}
+.secondary-button:focus-visible,.restart-confirm-actions .primary-button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:420px){.restart-confirm{padding:22px 18px}.restart-confirm-actions{flex-direction:column-reverse}.restart-confirm-actions button{width:100%}}

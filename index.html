@@ -15,7 +15,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Twilight Trails home"><span class="brand-mark">✦</span><span>twilight<span class="brand-light"> trails</span></span></a>
       <nav class="top-nav" aria-label="Main navigation"><button class="nav-item active" id="map-button"><span>⌂</span> Lessons</button><button class="nav-item" id="guide-button"><span>?</span> How to play</button></nav>
-      <div class="top-stats"><div class="header-progress"><span>PROGRESS</span><b id="header-progress">0 / 6</b></div><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="sound-glyph" aria-hidden="true">♪</span><span id="sound-label">Sound off</span></button></div>
+      <div class="top-stats"><div class="header-progress"><span>PROGRESS</span><b id="header-progress">0 / 6</b></div><button class="restart-top" id="restart-top" type="button" aria-label="Restart from stage 1" title="Restart from stage 1"><span aria-hidden="true">↻</span><span class="restart-label">Restart</span></button><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="sound-glyph" aria-hidden="true">♪</span><span id="sound-label">Sound off</span></button></div>
     </header>
 
     <main>
@@ -83,6 +83,12 @@
     <p>You guided an instruction through the CPU, memory, branches, and pipeline. The trail is yours to explore again.</p>
     <div class="finish-summary"><span>06</span><span><b>Six stages complete</b><small>CPU · registers · memory · cache · branches · pipeline</small></span></div>
     <button class="primary-button" id="restart-game" type="button"><span>Start again from stage 1</span><span class="button-arrow" aria-hidden="true">↻</span></button>
+  </dialog>
+  <dialog class="restart-confirm" id="restart-confirm" aria-labelledby="restart-confirm-title" aria-describedby="restart-confirm-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> RESTART ADVENTURE</div>
+    <h2 id="restart-confirm-title">Start over?</h2>
+    <p id="restart-confirm-copy">Your stage progress will be reset and the game will return to stage 1.</p>
+    <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
   <script src="app.js"></script>
 </body>
