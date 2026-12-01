@@ -119,9 +119,21 @@ const capstoneChoices=[
  [{prompt:'Load the first value (4).',answer:'LOAD R1, [0x10]',options:['LOAD R3, [0x10]','LOAD R1, [0x14]','STORE R1, [0x10]']},{prompt:'Load the second value (6).',answer:'LOAD R2, [0x14]',options:['LOAD R1, [0x14]','LOAD R2, [0x10]','STORE R2, [0x14]']},{prompt:'Add the values into R3.',answer:'ADD R3, R1, R2',options:['ADD R2, R1, R2','SUB R3, R1, R2','ADD R3, R2, R2']},{prompt:'Store the sum at 0x18.',answer:'STORE R3, [0x18]',options:['STORE R2, [0x18]','STORE R3, [0x14]','LOAD R3, [0x18]']}]
 ];
 instructionChoices=[...foundationChoices.slice(0,5),...chapterTwoChoices,...memorySpeedChoices,foundationChoices[5],...chapterThreeChoices,...capstoneChoices];
+const challengeFormats={
+ 0:{tag:'PREDICT OUTPUT',prompts:['Predict the register value after this instruction runs.'],labels:[['R1 = 1','R1 = 2','R2 = 1','R1 stays unchanged']]},
+ 4:{tag:'SPOT THE BUG',prompts:[null,null,null,'Which branch instruction has the bug?'],labels:[null,null,null,['Correct: BEQ follows CMP','Bug: BNE takes the unequal path','Bug: BGT needs a greater-than result','Bug: JMP ignores the comparison']]},
+ 19:{tag:'CHOOSE A SCHEDULE',prompts:['Choose the load that starts the schedule.','Pick independent work while the load completes.','Choose the dependent operation that runs after it.'],labels:[['Start: LOAD R1 from 0x20','Wrong address: LOAD R1 from 0x10','Wrong target: LOAD R5 from 0x20','Bug: write memory instead of loading'],['Good: set R5 independently','Bad: overwrite the loaded R1','Bad: use R1 before it is ready','Bad: store before the value exists'],['Finish: add R1 and R5 into R6','Bad: overwrite R5 with R6','Bad: add R5 to itself','Bad: subtract the wrong values']]}
+};
+const initialChoices=instructionChoices;
+Object.entries(challengeFormats).forEach(([stage,format])=>{
+ const groups=initialChoices[Number(stage)];
+ groups.forEach((group,index)=>{if(format.prompts[index])group.prompt=format.prompts[index];if(format.labels[index])group.displayOptions=format.labels[index]});
+});
 let selectedChoices = [];
 let activeOptions = [];
+let activeLabels = [];
 let failedAttempts = 0;
+let hintsUsed = 0;
 let audioContext = null;
 let musicGain = null;
 let effectsGain = null;
@@ -203,12 +215,13 @@ function playSound(kind){
 function loadProgress(){
  try{
   const p=JSON.parse(localStorage.getItem(storeKey));
-  if(p?.version===5&&Array.isArray(p.completedByChapter))return {completedByChapter:Array.from({length:5},(_,i)=>Math.max(0,Math.min(5,p.completedByChapter[i]||0))),unlockedChapters:Math.max(1,Math.min(5,p.unlockedChapters||1)),currentChapter:Math.max(0,Math.min(4,p.currentChapter||0))};
+  if(p?.version===5&&Array.isArray(p.completedByChapter))return {completedByChapter:Array.from({length:5},(_,i)=>Math.max(0,Math.min(5,p.completedByChapter[i]||0))),unlockedChapters:Math.max(1,Math.min(5,p.unlockedChapters||1)),currentChapter:Math.max(0,Math.min(4,p.currentChapter||0)),markers:p.markers||{}};
   const legacy=Math.max(0,Math.min(6,p?.completed||0));
   return {completedByChapter:[Math.min(5,legacy),0,0,0,0],unlockedChapters:legacy>=5?2:1,currentChapter:0};
  }catch{return {completedByChapter:[0,0,0,0,0],unlockedChapters:1,currentChapter:0}}
 }
 function saveProgress(){progress.currentChapter=currentChapter;localStorage.setItem(storeKey,JSON.stringify({...progress,version:5}));}
+function awardMarker(stage,name){progress.markers||={};progress.markers[stage]=[...new Set([...(progress.markers[stage]||[]),name])];saveProgress()}
 
 // --- Execution traces -------------------------------------------------------
 // One row per instruction. `cells` lists what it does in cycle 1, 2, 3...
@@ -335,9 +348,11 @@ function loadStage(index){
   const level=levels[index];
   $('skill-label').textContent=level.skill;
   $('mission-title').textContent=level.title; $('brief-copy').textContent=level.description; $('brief-goal').textContent=level.objective;
-  failedAttempts=0;
-  $('hint-text').textContent=level.hint; $('brief-hint').textContent=level.briefHint; $('hint-label').textContent='Example hint';
+  failedAttempts=0;hintsUsed=0;
+  const format=challengeFormats[index];$('format-tag').textContent=format?.tag||'INSTRUCTION PICK';$('challenge-heading').textContent=format?.tag==='PREDICT OUTPUT'?'Predict the output':format?.tag==='SPOT THE BUG'?'Inspect the sequence':format?.tag==='CHOOSE A SCHEDULE'?'Build the schedule':'Your program';
+  $('hint-text').textContent=''; $('brief-hint').textContent=level.briefHint; $('hint-label').textContent='Conceptual nudge';
   $('hint-panel').hidden=true; $('hint-button').setAttribute('aria-expanded','false'); $('hint-button').textContent='Need a hint?';
+  $('route-challenge').hidden=true;$('route-challenge').innerHTML='';$('marker-status').textContent='';
   $('level-name').textContent=level.name; $('level-subtitle').textContent=level.subtitle;
   $('manual-code').open=false;
   prepareChoices(); resetCode(); renderRoute(); $('mission-scroll').scrollTop=0;
@@ -350,11 +365,13 @@ function resetCode(){ selectedChoices=Array(instructionChoices[currentLevel].len
 function edited(){ if(hasRun||solved||running){resetMachine();say('Program changed. Run it again to see the result.')} }
 
 function prepareChoices(){
- activeOptions=instructionChoices[currentLevel].map(group=>{const options=[group.answer,...group.options];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}return options});
+ const groups=instructionChoices[currentLevel];
+ const shuffled=groups.map(group=>{const options=[group.answer,...group.options].map((code,i)=>({code,label:group.displayOptions?.[i]||code}));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}return options});
+ activeOptions=shuffled.map(group=>group.map(option=>option.code));activeLabels=shuffled.map(group=>group.map(option=>option.label));
 }
 function renderBuilder(){
  const groups=instructionChoices[currentLevel];
- $('instruction-builder').innerHTML=groups.map((group,i)=>`<fieldset class="choice-step ${selectedChoices[i]>=0?'filled':''}"><legend><i>${i+1}</i>${group.prompt}</legend><div>${activeOptions[i].map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${option}</code></button>`).join('')}</div></fieldset>`).join('');
+ $('instruction-builder').innerHTML=groups.map((group,i)=>`<fieldset class="choice-step ${selectedChoices[i]>=0?'filled':''}"><legend><i>${i+1}</i>${group.prompt}</legend><div>${activeOptions[i].map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${activeLabels[i][j]}</code></button>`).join('')}</div></fieldset>`).join('');
  $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.step),choice=Number(button.dataset.choice);selectedChoices[step]=choice;playSound('select');edited();renderBuilder();$('instruction-builder').querySelector(`[data-step="${step}"][data-choice="${choice}"]`).focus({preventScroll:true});$('code-editor').value=selectedChoices.map((c,i)=>c<0?'':activeOptions[i][c]).filter(Boolean).join('\n');updateLines()}));
 }
 function updateLines(){const n=$('code-editor').value.split('\n').length;$('line-numbers').innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>')}
@@ -420,8 +437,14 @@ function runCode(){
  checkTimer=setTimeout(()=>{
    running=false;
    const level=levels[attemptedLevel];
-   if(!level.check(code)){failedAttempts++;playSound('error');setRunButton('Run code');if(failedAttempts>=4){showStrongerHint();say('A stronger hint is now shown below.','error')}else say('Not quite yet. Check each instruction and its order, then run again.','error');return}
+   if(!level.check(code)){failedAttempts++;playSound('error');setRunButton('Run code');if(failedAttempts>=4){hintsUsed=Math.max(1,hintsUsed);showStrongerHint();say('A stronger hint is now shown below.','error')}else say('Not quite yet. Check each instruction and its order, then run again.','error');return}
    solved=true; playSound('success'); say(level.feedback,'success');
+   awardMarker(attemptedLevel,'Trail');
+   const instructionCount=code.split('\n').map(line=>line.trim()).filter(line=>line&&!line.startsWith('//')).length;
+   if(instructionCount<=instructionChoices[attemptedLevel].length)awardMarker(attemptedLevel,'Efficient');
+   if(hintsUsed===0)awardMarker(attemptedLevel,'No hint');
+   const markers=progress.markers[attemptedLevel]||[];$('marker-status').textContent=`Trail markers: ${markers.join(' · ')}`;
+   renderOptionalRoute(attemptedLevel);
    const chapter=chapterOfLevel(attemptedLevel),localStage=attemptedLevel-chapterStart(chapter);
    if(localStage>=progress.completedByChapter[chapter]){
     progress.completedByChapter[chapter]=localStage+1;
@@ -436,8 +459,17 @@ function runCode(){
 }
 $('run-button').addEventListener('click',()=>{if(solved){loadStage(Math.min(currentLevel+1,levels.length-1));window.scrollTo({top:0});return}runCode()});
 $('reset-code').addEventListener('click',resetCode);
-function showStrongerHint(){$('hint-label').textContent='Stronger hint · after 4 tries';$('hint-text').textContent=strongerHints[currentLevel];$('brief-hint').textContent='Use that structure with the exact details from the goal.';$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true')}
-function toggleHint(){if($('hint-panel').hidden){if(failedAttempts>=4)showStrongerHint();else{$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true')}}else{$('hint-panel').hidden=true;$('hint-button').setAttribute('aria-expanded','false')}}
+function showStrongerHint(){$('hint-label').textContent='Comparable example · stronger hint';$('hint-text').textContent=strongerHints[currentLevel];$('brief-hint').textContent='Use that structure with the exact details from the goal.';$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true');$('hint-button').textContent='Hide hint'}
+function toggleHint(){if($('hint-panel').hidden){hintsUsed++;if(failedAttempts>=4)showStrongerHint();else if(hintsUsed===1){$('hint-label').textContent='Conceptual nudge';$('hint-text').textContent='';$('brief-hint').textContent=levels[currentLevel].briefHint;$('hint-panel').hidden=false}else{$('hint-label').textContent='Comparable example';$('hint-text').textContent=levels[currentLevel].hint;$('brief-hint').textContent='Adapt the pattern to the values and registers in your goal.';$('hint-panel').hidden=false}$('hint-button').textContent='Hide hint';$('hint-button').setAttribute('aria-expanded','true')}else{$('hint-panel').hidden=true;$('hint-button').setAttribute('aria-expanded','false');$('hint-button').textContent=hintsUsed===1?'Show example hint':'Need a hint?'}}
+function renderOptionalRoute(stage){
+ const panel=$('route-challenge'),skill=levels[stage].skill.toLowerCase();let prompt,options,answer;
+ if(skill.includes('cache')){prompt='Optional cache route: after reading 0x10, then 0x20, what happens when you read 0x10 again?';options=['Cache hit','Cache miss'];answer='Cache hit'}
+ else if(skill.includes('pipeline')||skill.includes('schedul')||skill.includes('hazard')){prompt='Optional pipeline route: which schedule avoids a load-use stall?';options=['LOAD R1; MOV R5, 1; ADD R6, R1, R5','LOAD R1; ADD R6, R1, R5; MOV R5, 1'];answer=options[0]}
+ else{prompt='Optional trail route: which order keeps a value ready before it is used?';options=['Prepare → use → store','Use → prepare → store'];answer=options[0]}
+ panel.innerHTML=`<p class="route-label">OPTIONAL CHALLENGE ROUTE</p><p>${prompt}</p><div>${options.map(option=>`<button type="button" class="route-option" data-route-answer="${option===answer}">${option}</button>`).join('')}</div><p class="route-result" id="route-result" aria-live="polite"></p><button type="button" class="link route-skip" id="route-skip">Skip route</button>`;panel.hidden=false;
+ panel.querySelectorAll('[data-route-answer]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.routeAnswer==='true'){awardMarker(stage,'Route');$('route-result').textContent='Route marker earned!';$('marker-status').textContent=`Trail markers: ${(progress.markers[stage]||[]).join(' · ')}`}else{$('route-result').textContent='Try another route option, or skip to the next stage.'}}));
+ $('route-skip').addEventListener('click',()=>{panel.hidden=true});
+}
 $('hint-button').addEventListener('click',toggleHint);
 $('code-editor').addEventListener('input',()=>{edited();updateLines()});
 $('code-editor').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=e.target,s=a.selectionStart;a.setRangeText('    ',s,a.selectionEnd,'end');updateLines()}});

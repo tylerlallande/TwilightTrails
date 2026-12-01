@@ -30,13 +30,15 @@
         <h1 id="mission-title"></h1>
         <p class="brief" id="brief-copy"></p>
         <p class="goal"><b>Goal</b> <span id="brief-goal"></span></p>
-        <div class="builder-head"><h2>Your program</h2><button class="link" id="reset-code" type="button">Clear</button></div>
+        <div class="builder-head"><h2 id="challenge-heading">Your program</h2><span class="format-tag" id="format-tag">INSTRUCTION PICK</span><button class="link" id="reset-code" type="button">Clear</button></div>
         <div class="instruction-builder" id="instruction-builder"></div>
         <details class="manual-code" id="manual-code"><summary>Type the code instead</summary><div class="editor-wrap"><div class="line-numbers" id="line-numbers">1</div><textarea id="code-editor" aria-label="Write assembly code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></details>
       </div>
       <div class="run-dock">
         <div class="console" id="console" aria-live="polite"></div>
         <div class="hint-panel" id="hint-panel" hidden aria-live="polite"><p class="hint-label" id="hint-label">Example hint</p><p id="hint-text"></p><p id="brief-hint"></p></div>
+        <section class="route-challenge" id="route-challenge" hidden aria-live="polite"></section>
+        <p class="marker-status" id="marker-status" aria-live="polite"></p>
         <div class="run-row"><button class="link" id="hint-button" type="button" aria-expanded="false" aria-controls="hint-panel">Need a hint?</button><button class="run-button" id="run-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">Run code</button></div>
       </div>
     </section>
