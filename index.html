@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#090d1e" />
+  <meta name="theme-color" content="#07111d" />
   <title>Twilight Trails — Inside the CPU</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,12 +15,12 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Twilight Trails home"><span class="brand-mark">✦</span><span>twilight<span class="brand-light"> trails</span></span></a>
       <nav class="top-nav" aria-label="Main navigation"><button class="nav-item active" id="map-button"><span>⌂</span> Lessons</button><button class="nav-item" id="guide-button"><span>?</span> How to play</button></nav>
-      <div class="top-stats"><div class="header-progress"><span>PROGRESS</span><b id="header-progress">0 / 6</b></div><button class="restart-top" id="restart-top" type="button" aria-label="Restart from stage 1" title="Restart from stage 1"><span aria-hidden="true">↻</span><span class="restart-label">Restart</span></button><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="sound-glyph" aria-hidden="true">♪</span><span id="sound-label">Sound off</span></button></div>
+      <div class="top-stats"><div class="header-progress"><span>PROGRESS</span><b id="header-progress">0 / 6</b></div><button class="restart-top" id="restart-top" type="button" aria-label="Restart from stage 1" title="Restart from stage 1"><span aria-hidden="true">↻</span><span class="restart-label">Restart</span></button><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off"><span class="sound-glyph" aria-hidden="true">♪</span><span id="sound-label">Sound on</span></button></div>
     </header>
 
     <main>
       <section class="welcome-row">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> A HANDS-ON CPU ADVENTURE</div><h1>Explore the CPU.<br><em>One stage at a time.</em></h1><p class="welcome-copy">Choose a challenge, build an instruction sequence, and see how the processor responds.</p></div>
+        <div class="welcome-copy-block"><div class="eyebrow"><span class="eyebrow-line"></span> A HANDS-ON CPU ADVENTURE</div><h1>Follow the data.</h1><p class="welcome-copy">Six CPU challenges. Choose instructions, run the sequence, see the hardware respond.</p></div>
       </section>
 
       <section class="game-layout" aria-label="CPU adventure">
@@ -36,9 +36,38 @@
           <section class="trail-card" aria-label="Trail map and active level">
           <div class="trail-topline"><div class="map-label"><span class="map-pin">⌖</span> CURRENT STAGE <span class="map-divider">/</span> <b id="map-region">THE CONTROL ROOM</b></div><div class="weather"><span>✦</span> CPU DATAPATH</div></div>
           <div class="map-scene" id="map-scene">
-            <div class="map-sky"><span class="star star-a">✦</span><span class="star star-b">·</span><span class="star star-c">✧</span><span class="star star-d">·</span><span class="star star-e">✦</span><span class="moon"></span><div class="ridge ridge-back"></div><div class="ridge ridge-front"></div></div>
-            <div class="forest forest-left"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div><div class="forest forest-right"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div>
-            <svg class="road" viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true"><path d="M462 420 C445 345 490 315 458 255 C424 193 454 150 442 103 C431 56 457 24 450 0"/><path class="road-center" d="M462 420 C445 345 490 315 458 255 C424 193 454 150 442 103 C431 56 457 24 450 0"/></svg>
+            <svg class="landscape-art" viewBox="0 0 1200 640" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky-gradient" x2="0" y2="1"><stop stop-color="#081323"/><stop offset=".48" stop-color="#12374a"/><stop offset="1" stop-color="#426056"/></linearGradient>
+                <linearGradient id="aurora-gradient" x2="1" y2="0"><stop stop-color="#42d6bd" stop-opacity="0"/><stop offset=".46" stop-color="#6fe4c5" stop-opacity=".6"/><stop offset="1" stop-color="#89d8ef" stop-opacity="0"/></linearGradient>
+                <linearGradient id="ridge-gradient" x2="0" y2="1"><stop stop-color="#415c68"/><stop offset="1" stop-color="#203846"/></linearGradient>
+                <linearGradient id="ground-gradient" x2="0" y2="1"><stop stop-color="#1b4a49"/><stop offset="1" stop-color="#0b272f"/></linearGradient>
+                <linearGradient id="route-gradient" x2="0" y2="1"><stop stop-color="#64e4c4"/><stop offset=".52" stop-color="#f3d08b"/><stop offset="1" stop-color="#72d9c2"/></linearGradient>
+                <radialGradient id="moon-gradient"><stop stop-color="#fff6d2"/><stop offset=".68" stop-color="#f2dca8"/><stop offset="1" stop-color="#e9ba7a"/></radialGradient>
+                <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <pattern id="contour-pattern" width="160" height="84" patternUnits="userSpaceOnUse"><path d="M-30 40C10 5 60 5 92 32s72 25 112-6M-42 70C2 37 44 35 84 58s84 22 126-8" fill="none" stroke="#7bd2b0" stroke-opacity=".1" stroke-width="1"/></pattern>
+                <g id="pine"><path d="M0 0 24-73 48 0ZM5-25 24-91 43-25ZM18 0v19h12V0"/><path d="M24-82 26-28" fill="none" stroke="#8ab69a" stroke-opacity=".22" stroke-width="2"/></g>
+              </defs>
+              <rect width="1200" height="640" fill="url(#sky-gradient)"/>
+              <path class="aurora-ribbon aurora-one" d="M-70 157C140 37 293 97 451 147s283 42 432-31 248-84 397-29" fill="none" stroke="url(#aurora-gradient)" stroke-width="64"/>
+              <path class="aurora-ribbon aurora-two" d="M-20 206C142 126 267 147 423 187s289 44 430-7 267-73 395-35" fill="none" stroke="url(#aurora-gradient)" stroke-opacity=".48" stroke-width="28"/>
+              <g class="star-field" fill="#f8edcf"><circle cx="96" cy="103" r="2"/><circle cx="201" cy="66" r="1.5"/><circle cx="334" cy="121" r="1.6"/><circle cx="463" cy="70" r="2"/><circle cx="535" cy="141" r="1.4"/><circle cx="714" cy="77" r="1.5"/><circle cx="810" cy="123" r="2"/><circle cx="1020" cy="72" r="1.6"/><circle cx="1134" cy="150" r="1.5"/></g>
+              <circle class="moon-halo" cx="945" cy="154" r="91" fill="#f1d79b" opacity=".08"/><circle cx="945" cy="154" r="35" fill="url(#moon-gradient)"/>
+              <path d="m0 357 137-93 79 52 148-126 137 113 119-98 122 112 135-104 123 77 124-87 176 129v174H0Z" fill="#263c51"/>
+              <path d="m0 384 137-93 79 52 148-126 137 113 119-98 122 112 135-104 123 77 124-87 176 129v143H0Z" fill="url(#ridge-gradient)"/>
+              <g fill="none" stroke="#9ac9bb" stroke-opacity=".2" stroke-width="2"><path d="m320 317 44-100 27 29 23-16 31 55M593 278l29-44 24 22 22-12 34 39M919 304l37-61 31 38 26-9 29 25"/></g>
+              <path d="M0 395h1200v245H0Z" fill="url(#ground-gradient)"/><path d="M0 395h1200v245H0Z" fill="url(#contour-pattern)"/>
+              <g class="circuit-traces" fill="none" stroke="#4ac7ac" stroke-opacity=".31" stroke-width="2"><path d="M0 506h189l43-42h111l28-28h112M1200 474h-164l-54 54H858l-28 27H726M0 599h171l52-52h113l44-44h78M1200 570h-120l-32 32H917l-48-48H780"/><path d="M91 395v75l31 31M1100 395v64l-28 28M265 640v-36l37-37M997 640v-28l-38-38"/></g>
+              <g class="trace-points" fill="#71e7c9" filter="url(#soft-glow)"><circle cx="189" cy="506" r="4"/><circle cx="1036" cy="474" r="4"/><circle cx="344" cy="561" r="4"/><circle cx="917" cy="554" r="4"/></g>
+              <g class="pine-line" fill="#102d34"><use href="#pine" transform="translate(18 419) scale(1.7)"/><use href="#pine" transform="translate(110 434) scale(1.15)"/><use href="#pine" transform="translate(185 414) scale(1.65)"/><use href="#pine" transform="translate(275 439) scale(.95)"/><use href="#pine" transform="translate(365 417) scale(1.25)"/><use href="#pine" transform="translate(852 423) scale(1.3)"/><use href="#pine" transform="translate(930 438) scale(.9)"/><use href="#pine" transform="translate(1001 414) scale(1.65)"/><use href="#pine" transform="translate(1094 432) scale(1.2)"/><use href="#pine" transform="translate(1156 412) scale(1.75)"/></g>
+              <path class="route-shadow" d="M600 640C581 560 661 511 617 430s28-124-5-203 22-115 4-177" fill="none" stroke="#071a24" stroke-width="142" stroke-linecap="round"/>
+              <path class="route-edge" d="M600 640C581 560 661 511 617 430s28-124-5-203 22-115 4-177" fill="none" stroke="#3b716b" stroke-opacity=".6" stroke-width="126" stroke-linecap="round"/>
+              <path class="route-road" d="M600 640C581 560 661 511 617 430s28-124-5-203 22-115 4-177" fill="none" stroke="#102b35" stroke-width="116" stroke-linecap="round"/>
+              <path class="route-center" d="M600 640C581 560 661 511 617 430s28-124-5-203 22-115 4-177" fill="none" stroke="url(#route-gradient)" stroke-opacity=".84" stroke-width="3" stroke-dasharray="8 15" stroke-linecap="round"/>
+              <g class="route-beacons" fill="#a3f2d4"><circle cx="600" cy="601" r="4"/><circle cx="624" cy="435" r="4"/><circle cx="611" cy="324" r="4"/><circle cx="612" cy="168" r="6" filter="url(#soft-glow)"/></g>
+              <path d="M0 625c152-18 222 6 359-6 150-13 219 8 361-1s279 0 480-14" fill="none" stroke="#7de1c2" stroke-opacity=".17" stroke-width="2"/>
+              <rect width="1200" height="640" fill="url(#sky-gradient)" opacity=".03"/>
+            </svg>
             <div class="trail-marker marker-start"><span>START</span></div><div class="trail-marker marker-end"><span id="goal-marker">HOME</span></div>
             <div class="runner" id="runner" aria-hidden="true"><span><svg viewBox="0 0 48 72"><circle cx="25" cy="10" r="8" fill="#f0d8bd"/><path d="M17 20q8-5 16 0l4 22H13Z" fill="#d7c1e8"/><path d="M15 25 6 39m25-14 9 12" fill="none" stroke="#f0d8bd" stroke-width="5" stroke-linecap="round"/><path d="m19 42-3 23m12-23 5 23" fill="none" stroke="#c69d80" stroke-width="6" stroke-linecap="round"/><path d="M33 24q8 4 3 17l-5-1Z" fill="#e8bd87"/></svg></span></div>
             <div class="map-overlay"><span class="overlay-dot"></span><span id="scene-caption">A path appears where your code begins.</span></div>
@@ -74,7 +103,7 @@
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK GUIDE</div><h2 id="guide-title">How to play</h2></div><button class="close-playground" id="close-guide" type="button" aria-label="Close how to play">×</button></div>
     <ol class="guide-steps"><li><b>Choose a stage</b><span>Pick the next open stop in the route list.</span></li><li><b>Read the task</b><span>The brief explains the CPU concept and what your sequence needs to do.</span></li><li><b>Build your sequence</b><span>Choose one suggested instruction at each step. Open the code editor if you prefer typing.</span></li><li><b>Run and learn</b><span>Watch the datapath light up. A correct sequence completes the stage and opens the next one.</span></li></ol>
-    <div class="guide-tip"><span>♪</span><span>Use the sound button in the header to turn on ambient music and interface sounds.</span></div>
+    <div class="guide-tip"><span>♪</span><span>Ambient music and interface sounds start enabled. Use the header button to mute or turn them back on.</span></div>
   </dialog>
   <dialog class="finish-dialog" id="finish-dialog" aria-labelledby="finish-title">
     <div class="finish-mark" aria-hidden="true">✦</div>

@@ -24,30 +24,81 @@ let selectedChoices = [];
 let activeOptions = [];
 let exampleRevealed = false;
 let audioContext = null;
-let ambientGain = null;
-let soundOn = false;
+let musicGain = null;
+let effectsGain = null;
+let soundOn = true;
+let musicStep = 0;
+let musicTimer = null;
+const twilightChords = [
+ [164.81,196,246.94,293.66], [130.81,164.81,196,246.94],
+ [146.83,220,293.66,329.63], [110,164.81,196,246.94]
+];
+const twilightMelody = [329.63,392,493.88,392,329.63,293.66,246.94,293.66];
+
+function ensureAudio(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return false;
+ if(audioContext)return true;
+ audioContext=new AudioContextClass();
+ const master=audioContext.createGain(); master.gain.value=.72; master.connect(audioContext.destination);
+ musicGain=audioContext.createGain(); musicGain.gain.value=0; musicGain.connect(master);
+ effectsGain=audioContext.createGain(); effectsGain.gain.value=.55; effectsGain.connect(master);
+ const lowpass=audioContext.createBiquadFilter(); lowpass.type='lowpass'; lowpass.frequency.value=950; lowpass.connect(musicGain);
+ // A slow, warm chord bed gives the forest a calm twilight mood.
+ audioContext._twilightOscillators=[];
+ twilightChords[0].forEach((frequency,index)=>{
+   const oscillator=audioContext.createOscillator(), envelope=audioContext.createGain();
+   oscillator.type=index===0?'triangle':'sine'; oscillator.frequency.value=frequency;
+   oscillator.detune.value=index%2?3:-3; envelope.gain.value=index===0?.12:.075;
+   oscillator.connect(envelope); envelope.connect(lowpass); oscillator.start(); audioContext._twilightOscillators.push(oscillator);
+ });
+ musicTimer=window.setInterval(tickMusic,1500);
+ tickMusic();
+ return true;
+}
+function tickMusic(){
+ if(!audioContext||audioContext.state!=='running'||!soundOn)return;
+ const now=audioContext.currentTime, chordIndex=Math.floor(musicStep/8)%twilightChords.length;
+ if(musicStep%8===0){
+   const chord=twilightChords[chordIndex];
+   audioContext._twilightOscillators?.forEach((oscillator,index)=>oscillator.frequency.setTargetAtTime(chord[index],now,1.8));
+ }
+ const frequency=twilightMelody[musicStep%twilightMelody.length];
+ const oscillator=audioContext.createOscillator(), envelope=audioContext.createGain(), filter=audioContext.createBiquadFilter();
+ oscillator.type='sine'; oscillator.frequency.value=frequency;
+ filter.type='lowpass'; filter.frequency.value=1800;
+ envelope.gain.setValueAtTime(.0001,now); envelope.gain.exponentialRampToValueAtTime(.035,now+.035); envelope.gain.exponentialRampToValueAtTime(.0001,now+1.05);
+ oscillator.connect(filter); filter.connect(envelope); envelope.connect(musicGain); oscillator.start(now); oscillator.stop(now+1.1);
+ musicStep++;
+}
 
 function setSound(enabled){
  soundOn=enabled;
  const button=$('sound-toggle');
- if(enabled){
-   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-   if(AudioContextClass&&!audioContext){
-     audioContext=new AudioContextClass();
-     ambientGain=audioContext.createGain(); ambientGain.gain.value=0; ambientGain.connect(audioContext.destination);
-     [110,164.81,220,329.63].forEach((frequency,index)=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type=index===3?'triangle':'sine';oscillator.frequency.value=frequency;oscillator.detune.value=index%2?4:-4;gain.gain.value=index===3?.012:.025;oscillator.connect(gain);gain.connect(ambientGain);oscillator.start()});
-   }
-   audioContext?.resume();
-   if(ambientGain)ambientGain.gain.setTargetAtTime(.22,audioContext.currentTime,.7);
- }else if(audioContext&&ambientGain){ambientGain.gain.setTargetAtTime(0,audioContext.currentTime,.18)}
+ if(enabled&&ensureAudio()){
+   audioContext.resume().then(()=>{
+     if(!soundOn)return;
+     musicGain.gain.setTargetAtTime(.42,audioContext.currentTime,.8);
+     $('sound-label').textContent='Sound on';
+   }).catch(()=>{$('sound-label').textContent='Tap for sound'});
+   if(audioContext.state!=='running')$('sound-label').textContent='Tap for sound';
+ }else if(!enabled&&audioContext){
+   musicGain.gain.setTargetAtTime(0,audioContext.currentTime,.25);
+ }
  button?.setAttribute('aria-pressed',String(soundOn));
  button?.setAttribute('aria-label',soundOn?'Turn sound off':'Turn sound on');
- $('sound-label').textContent=soundOn?'Sound on':'Sound off';
+ if(!soundOn)$('sound-label').textContent='Sound off';
 }
 function playSound(kind){
- if(!soundOn||!audioContext)return;
- const notes={select:[660],run:[392,523],success:[523,659,784],error:[196,164]};
- (notes[kind]||[]).forEach((frequency,index)=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),start=audioContext.currentTime+index*.09;oscillator.type=kind==='error'?'triangle':'sine';oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(kind==='success'?.08:.045,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.24);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(start);oscillator.stop(start+.26)});
+ if(!soundOn||!audioContext||audioContext.state!=='running')return;
+ const notes={select:[587.33],run:[392,523],success:[523.25,659.25,783.99],error:[220,196]};
+ (notes[kind]||[]).forEach((frequency,index)=>{
+   const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),start=audioContext.currentTime+index*.11;
+   oscillator.type=kind==='error'?'triangle':'sine'; oscillator.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(.0001,start); gain.gain.exponentialRampToValueAtTime(kind==='success'?.055:.026,start+.04);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.32); oscillator.connect(gain); gain.connect(effectsGain);
+   oscillator.start(start); oscillator.stop(start+.34);
+ });
 }
 
 function loadProgress(){ try { const p=JSON.parse(localStorage.getItem(storeKey)); const completed=p?.version===2?Math.min(levels.length,p.completed||0):Math.min(2,p?.completed||0); return {completed:Math.max(0,completed)}; } catch { return {completed:0}; } }
@@ -119,3 +170,7 @@ $('finish-dialog').addEventListener('cancel',event=>event.preventDefault());
 $('map-button').addEventListener('click',()=>$('level-list').scrollIntoView({behavior:'smooth',block:'center'}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('playground').hidden){e.preventDefault();runCode()}});
 render();
+setSound(true);
+const resumeAudio=()=>{if(soundOn&&audioContext?.state==='suspended')audioContext.resume().then(()=>{if(soundOn)$('sound-label').textContent='Sound on'}).catch(()=>{})};
+document.addEventListener('pointerdown',resumeAudio,{passive:true});
+document.addEventListener('keydown',resumeAudio);
