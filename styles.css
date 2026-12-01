@@ -26,3 +26,153 @@ main{padding:36px 0 30px}.welcome-row{margin-bottom:29px;align-items:center}.wel
 @media(max-width:720px){.app-shell{padding:0 16px}.topbar{height:65px;gap:10px}.brand{font-size:15px;gap:7px}.brand-mark{width:28px;height:28px}.top-nav{gap:0}.nav-item{padding:0 8px;font-size:10px}.nav-item span{margin-right:4px}.top-stats{gap:8px}.header-progress{display:none}.sound-toggle{min-height:35px;padding:0 10px;font-size:10px}.welcome-row{margin-bottom:21px}.welcome-row h1{font-size:34px}.welcome-copy{font-size:12px}.game-layout{gap:12px}.journey-card{order:1}.trail-card{order:2}.mission-card{order:3}.journey-card{padding:15px}.level-list{grid-template-columns:1fr 1fr}.trail-topline{padding:0 10px}.map-label{font-size:8px}.weather{font-size:7px;padding:5px 7px}.map-scene{min-height:270px}.trail-status{padding:0 11px}.cpu-panel{padding:9px 10px}.pipeline{gap:2px}.pipe-stage{gap:2px;flex-direction:column}.pipe-stage>span{width:25px;height:23px}.pipe-stage small{font-size:6px}.pipeline>b{margin-top:-7px}.mission-card{padding:17px}.mission-heading h2{font-size:21px}.workbench{grid-template-columns:1fr}.playground{padding:16px}.lesson-pane{padding:16px}.instruction-builder{padding:13px 11px}.choice-step>div{padding-left:0}.instruction-choice{min-height:40px}.bottom-row{padding:17px 0 22px}footer{font-size:7px;line-height:1.5;letter-spacing:.6px}.guide-dialog{padding:21px}}
 @media(max-width:400px){.top-nav .nav-item{padding:0 6px}.nav-item span{display:none}.brand-light{display:none}.sound-toggle #sound-label{font-size:9px}.welcome-row h1{font-size:31px}.map-label{letter-spacing:.4px}.journey-card h2{font-size:22px}.level-meta b{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* A single stage workspace: route navigation beside the map and task. */
+.app-shell{max-width:1500px;padding-inline:clamp(20px,3.2vw,48px)}
+main{padding-top:28px}
+.welcome-row{margin-bottom:23px}
+.welcome-row h1{font-size:clamp(31px,3.2vw,43px);letter-spacing:-1.8px;line-height:1.06;margin:10px 0 7px}
+.welcome-copy{font-size:13px;line-height:1.55}
+.game-layout{grid-template-columns:minmax(245px,.72fr) minmax(0,2fr);gap:18px;align-items:stretch}
+.journey-card{min-width:0;padding:20px 16px}
+.journey-card h2{margin:15px 0 7px;font-size:24px}
+.journey-intro{font-size:11px;line-height:1.5;margin-bottom:13px}
+.level-list{gap:5px}
+.level-row{grid-template-columns:27px minmax(0,1fr) auto;gap:7px;padding:9px 7px}
+.level-meta b{font-size:11px;line-height:1.3}
+.level-meta small{font-size:9px}
+.stage-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.86fr);gap:16px;min-width:0;align-items:start}
+.trail-card,.mission-card{min-width:0;height:auto}
+.trail-topline{gap:8px;padding-inline:13px}
+.map-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px}
+.weather{flex:none;white-space:nowrap}
+.map-scene{height:clamp(285px,25vw,355px);min-height:0;flex:none}
+.map-overlay{top:13px;bottom:auto;left:13px;max-width:calc(100% - 26px);padding:7px 10px;font-size:9px;line-height:1.35}
+.trail-status{height:64px;flex:none}
+.status-copy{min-width:0}
+.status-copy>span:last-child{min-width:0}
+.status-copy b,.status-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpu-panel{flex:none;padding:12px 14px}
+.cpu-panel-head{font-size:8px;letter-spacing:.8px}
+.pipe-stage{gap:5px}
+.pipe-stage>span{width:26px;height:24px}
+.pipe-stage small{font-size:7px;letter-spacing:.25px}
+.mission-card{padding:20px 18px;justify-content:flex-start}
+.mission-heading h2{font-size:22px;margin:10px 0 15px;overflow-wrap:anywhere}
+.mission-number{font-size:28px;flex:none;margin-left:8px}
+.objective{font-size:11px;line-height:1.6}
+.skill-row{gap:10px;flex-wrap:wrap}
+.mission-divider{margin:12px 0}
+.hint-block{margin-bottom:13px}
+.hint-block p{font-size:10px;line-height:1.5}
+.primary-button{width:100%;min-height:44px;margin-top:12px}
+.unlock-note{line-height:1.4}
+.crystal,.wolf,.map-coordinates{display:none!important}
+.forest{opacity:.72}
+.road .road-center{stroke:#e0c89c;opacity:.8}
+.level-row:focus-visible,.primary-button:focus-visible,.nav-item:focus-visible,.sound-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:1140px){
+ .game-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .journey-card{min-height:0}
+ .level-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .journey-foot{margin-top:14px}
+ .stage-content{grid-template-columns:minmax(0,1.5fr) minmax(260px,.85fr)}
+ .mission-card{display:flex;grid-column:auto;padding:19px 17px}
+ .mission-heading{display:flex;grid-row:auto}
+ .mission-heading h2{font-size:21px;margin:10px 0 15px}
+ .mission-number{position:static}
+ .objective-label,.objective{grid-column:auto}
+ .objective{margin:8px 0 14px}
+ .skill-row,.mission-divider,.hint-block{display:flex}
+ .mission-divider{display:block}
+ .hint-block{display:flex}
+ .primary-button{grid-column:auto;grid-row:auto}
+ .unlock-note{grid-column:auto;grid-row:auto;margin-top:10px}
+ .trail-card{grid-row:auto}
+}
+@media(max-width:820px){
+ .stage-content{grid-template-columns:minmax(0,1fr)}
+ .map-scene{height:clamp(270px,44vw,350px)}
+ .mission-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:22px;align-content:start}
+ .mission-heading{grid-column:1;grid-row:1}
+ .objective-label{grid-column:2;grid-row:1;align-self:end;padding-bottom:4px}
+ .objective{grid-column:2;grid-row:2;margin:8px 0 12px}
+ .skill-row{grid-column:1;grid-row:2}
+ .mission-divider{display:none}
+ .hint-block{grid-column:1/3;grid-row:3;margin:12px 0}
+ .primary-button{grid-column:2;grid-row:4;align-self:end}
+ .unlock-note{grid-column:1;grid-row:4;align-self:center;margin:0}
+}
+@media(max-width:720px){
+ .app-shell{padding-inline:16px}
+ main{padding-top:23px}
+ .welcome-row{margin-bottom:18px}
+ .welcome-row h1{font-size:clamp(29px,8vw,36px);letter-spacing:-1.3px}
+ .welcome-copy{font-size:12px;max-width:42ch}
+ .game-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .journey-card{order:0;padding:15px}
+ .journey-card h2{font-size:21px;margin:10px 0 5px}
+ .journey-intro{margin-bottom:10px}
+ .level-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .level-row{grid-template-columns:23px minmax(0,1fr);gap:7px;padding:8px 5px}
+ .level-row .level-state{display:none}
+ .level-index{width:22px;height:22px;font-size:9px}
+ .level-meta b{font-size:10px}
+ .level-meta small{font-size:9px}
+ .journey-foot{margin-top:12px;padding-top:10px}
+ .stage-content{order:1;gap:12px}
+ .map-scene{height:270px}
+ .trail-topline{height:40px;padding-inline:10px}
+ .map-label{font-size:7px;letter-spacing:.45px}
+ .weather{padding:5px 7px;font-size:7px}
+ .trail-status{height:60px;padding-inline:11px}
+ .status-copy b{font-size:11px}
+ .status-copy small{font-size:9px}
+ .difficulty>span{font-size:7px}
+ .difficulty>b{font-size:8px}
+ .cpu-panel{padding:10px}
+ .cpu-panel-head{font-size:7px}
+ .pipe-stage{flex-direction:column;gap:2px}
+ .pipe-stage>span{width:23px;height:21px}
+ .pipe-stage small{font-size:6px}
+ .pipeline{gap:3px}
+ .pipeline>b{margin-top:-7px}
+ .mission-card{display:flex;padding:17px}
+ .mission-heading{width:100%}
+ .mission-heading h2{font-size:21px}
+ .objective-label,.objective,.skill-row,.hint-block,.primary-button,.unlock-note{grid-column:auto;grid-row:auto}
+ .mission-divider{display:block;margin:10px 0}
+ .hint-block{margin:0 0 12px}
+ .primary-button{margin-top:0}
+ .unlock-note{margin-top:9px}
+ .bottom-row{padding:16px 0 20px}
+}
+@media(max-width:390px){
+ .topbar{gap:7px}
+ .brand{font-size:14px}
+ .brand-mark{width:27px;height:27px}
+ .top-nav .nav-item{padding-inline:5px;font-size:9px}
+ .sound-toggle{padding-inline:8px;gap:5px}
+ .sound-toggle #sound-label{font-size:9px}
+ .card-kicker{font-size:8px}
+ .level-list{grid-template-columns:1fr}
+ .level-row{grid-template-columns:24px minmax(0,1fr) auto}
+ .level-row .level-state{display:block}
+ .mission-heading h2{font-size:20px}
+ .map-label{max-width:68%}
+}
+.runner.success{top:auto;bottom:64%;left:50%;transform:scale(1);filter:drop-shadow(0 0 14px #f0d8a5)}
+.run-button:disabled{cursor:wait;opacity:.76;transform:none}
+.finish-dialog{width:min(520px,calc(100vw - 32px));max-width:none;padding:34px;border:1px solid rgba(195,169,232,.4);border-radius:18px;background:radial-gradient(ellipse at 50% 0,rgba(155,216,188,.13),transparent 48%),linear-gradient(145deg,#18243a,#0c1424);color:var(--cream);box-shadow:0 28px 100px rgba(0,0,0,.65);text-align:center}
+.finish-dialog::backdrop{background:rgba(3,7,15,.78);backdrop-filter:blur(8px)}
+.finish-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 19px;border:1px solid rgba(155,216,188,.45);border-radius:50%;background:rgba(155,216,188,.1);color:var(--mint);font-size:25px;box-shadow:0 0 35px rgba(155,216,188,.16)}
+.finish-dialog>.eyebrow{justify-content:center}
+.finish-dialog h2{margin:13px 0 10px;font:500 clamp(26px,5vw,36px)/1.1 var(--display);letter-spacing:-1px}
+.finish-dialog>p{max-width:42ch;margin:0 auto;color:#b5c0cf;font:13px/1.65 var(--body)}
+.finish-summary{display:flex;align-items:center;gap:13px;margin:23px 0;padding:14px 16px;border:1px solid rgba(188,207,231,.16);border-radius:10px;background:rgba(255,255,255,.035);text-align:left}
+.finish-summary>span:first-child{color:var(--mint);font:500 24px var(--mono)}
+.finish-summary b,.finish-summary small{display:block}
+.finish-summary b{font:600 12px var(--body);color:#f2eee8}
+.finish-summary small{margin-top:4px;color:#9facbf;font:10px/1.5 var(--body)}
+.finish-dialog .primary-button{min-height:48px;margin:0;font-size:13px}
+@media(max-width:520px){.finish-dialog{padding:25px 20px}.finish-summary{align-items:flex-start}.finish-summary small{font-size:9px}}

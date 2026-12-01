@@ -12,14 +12,15 @@ const storeKey = 'twilight-trails-cpu-progress-v1';
 let progress = loadProgress();
 let currentLevel = Math.min(progress.completed, levels.length - 1);
 const instructionChoices = [
-  [{prompt:'Choose an instruction for the register.',options:['MOV R1, 1','MOV R1, 2']}],
-  [{prompt:'Choose how to prepare a register value.',options:['MOV R1, 4','MOV R2, 4']},{prompt:'Choose how the ALU combines register values.',options:['ADD R2, R1, R1','ADD R1, R2, R2']}],
-  [{prompt:'Choose a value to put in a register.',options:['MOV R1, 7','MOV R1, 9']},{prompt:'Choose where to save that register value.',options:['STORE R1, [0x10]','STORE R1, [0x20]']},{prompt:'Choose how to retrieve the value into another register.',options:['LOAD R2, [0x10]','LOAD R2, [0x20]']}],
-  [{prompt:'Choose the first memory access.',options:['LOAD R1, [0x10]','LOAD R1, [0x20]']},{prompt:'Choose the second memory access.',options:['LOAD R1, [0x10]','LOAD R1, [0x20]']}],
-  [{prompt:'Choose the first value.',options:['MOV R1, 5','MOV R1, 3']},{prompt:'Choose the second value.',options:['MOV R2, 5','MOV R2, 8']},{prompt:'Choose how to compare the values.',options:['CMP R1, R2','ADD R1, R2, R1']},{prompt:'Choose the path to take when they match.',options:['BEQ cabin','BNE cabin']}],
-  [{prompt:'Choose the memory instruction that produces the needed value.',options:['LOAD R1, [0x10]','LOAD R3, [0x10]']},{prompt:'The next step needs that value. How can you make it wait?',options:['NOP','ADD R2, R1, R3']},{prompt:'Choose the instruction that uses the loaded value.',options:['ADD R2, R1, R3','ADD R3, R2, R1']},{prompt:'Choose where to store the result.',options:['STORE R2, [0x14]','STORE R1, [0x10]']}]
+  [{prompt:'Choose an instruction for the register.',answer:'MOV R1, 1',options:['MOV R1, 2','MOV R2, 1','ADD R1, R1, R1']}],
+  [{prompt:'Choose how to prepare a register value.',answer:'MOV R1, 4',options:['MOV R2, 4','MOV R1, 2','LOAD R1, [0x10]']},{prompt:'Choose how the ALU combines register values.',answer:'ADD R2, R1, R1',options:['ADD R1, R2, R2','SUB R2, R1, R1','ADD R2, R1, R2']}],
+  [{prompt:'Choose a value to put in a register.',answer:'MOV R1, 7',options:['MOV R1, 9','MOV R2, 7','LOAD R1, [0x10]']},{prompt:'Choose where to save that register value.',answer:'STORE R1, [0x10]',options:['STORE R1, [0x20]','STORE R2, [0x10]','LOAD R1, [0x10]']},{prompt:'Choose how to retrieve the value into another register.',answer:'LOAD R2, [0x10]',options:['LOAD R2, [0x20]','LOAD R1, [0x10]','STORE R2, [0x10]']}],
+  [{prompt:'Choose the first memory access.',answer:'LOAD R1, [0x10]',options:['LOAD R1, [0x20]','LOAD R2, [0x10]','STORE R1, [0x10]']},{prompt:'Choose the second memory access.',answer:'LOAD R1, [0x10]',options:['LOAD R1, [0x20]','LOAD R2, [0x10]','STORE R1, [0x10]']}],
+  [{prompt:'Choose the first value.',answer:'MOV R1, 5',options:['MOV R1, 3','MOV R2, 5','LOAD R1, [0x10]']},{prompt:'Choose the second value.',answer:'MOV R2, 5',options:['MOV R2, 8','MOV R1, 5','LOAD R2, [0x10]']},{prompt:'Choose how to compare the values.',answer:'CMP R1, R2',options:['ADD R1, R2, R1','CMP R2, R1','SUB R1, R2, R1']},{prompt:'Choose the path to take when they match.',answer:'BEQ cabin',options:['BNE cabin','BGT cabin','JMP cabin']}],
+  [{prompt:'Choose the memory instruction that produces the needed value.',answer:'LOAD R1, [0x10]',options:['LOAD R3, [0x10]','LOAD R1, [0x14]','STORE R1, [0x10]']},{prompt:'The next step needs that value. How can you make it wait?',answer:'NOP',options:['ADD R2, R1, R3','MOV R1, 0','STORE R1, [0x10]']},{prompt:'Choose the instruction that uses the loaded value.',answer:'ADD R2, R1, R3',options:['ADD R3, R2, R1','ADD R2, R3, R3','SUB R2, R1, R3']},{prompt:'Choose where to store the result.',answer:'STORE R2, [0x14]',options:['STORE R1, [0x10]','STORE R2, [0x10]','LOAD R2, [0x14]']}]
 ];
 let selectedChoices = [];
+let activeOptions = [];
 let exampleRevealed = false;
 let audioContext = null;
 let ambientGain = null;
@@ -58,7 +59,7 @@ function render(){
   $('map-region').textContent=level.region; $('mission-title').innerHTML=level.title.replace(' ', ' <br>'); $('mission-number').textContent=String(currentLevel+1).padStart(2,'0');
   $('objective-text').textContent=level.objective; $('skill-label').textContent=level.skill; $('difficulty-label').textContent=level.difficulty;
   $('hint-text').innerHTML=level.hint; $('brief-title').textContent=level.brief; $('brief-copy').textContent=level.description; $('brief-goal').textContent=level.goal; $('brief-hint').innerHTML=level.briefHint;
-  $('map-scene').dataset.level=String(currentLevel+1); $('goal-marker').textContent=currentLevel===4?'CABIN':'LIGHT';
+  $('map-scene').dataset.level=String(currentLevel+1); $('goal-marker').textContent=currentLevel===levels.length-1?'FINISH':currentLevel===4?'CABIN':'LIGHT';
   $('cpu-readout').innerHTML='PC 0x00 <i>·</i> IDLE'; $('pipeline').querySelectorAll('.pipe-stage').forEach(stage=>stage.classList.remove('active','bubble'));
   $('difficulty-dots').querySelectorAll('i').forEach((dot,i)=>dot.classList.toggle('lit',i<=currentLevel));
   $('header-progress').textContent=`${progress.completed} / ${levels.length}`; $('progress-label').textContent=`${progress.completed} of ${levels.length} stages complete`; $('progress-fill').style.width=`${progress.completed/levels.length*100}%`;
@@ -66,6 +67,11 @@ function render(){
   $('level-list').querySelectorAll('.level-row').forEach(button=>button.addEventListener('click',()=>{currentLevel=Number(button.dataset.level);playSound('select');render();resetScene()}));
 }
 function resetScene(){ $('runner').className='runner'; $('scene-caption').textContent='Instructions move through the CPU datapath.'; $('cpu-readout').innerHTML='PC 0x00 <i>·</i> IDLE'; $('pipeline').querySelectorAll('.pipe-stage').forEach(stage=>stage.classList.remove('active','bubble')); $('console').className='console'; $('console').innerHTML='<span class="console-mark">›</span> Your playground is ready when you are.'; }
+function prepareChoices(){
+ const groups=instructionChoices[currentLevel];
+ activeOptions=groups.map(group=>{const options=[group.answer,...group.options];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}return options});
+ selectedChoices=Array(groups.length).fill(-1);
+}
 function showPipeline(level){
  const map={FETCH:'IF',DECODE:'ID',EXECUTE:'EX',MEMORY:'MEM',WRITEBACK:'WB',FLUSH:'EX',STALL:'ID'};
  const active=new Set(level.stages.map(stage=>map[stage]));
@@ -74,21 +80,26 @@ function showPipeline(level){
 }
 function renderBuilder(){
  const groups=instructionChoices[currentLevel];
- if(selectedChoices.length!==groups.length)selectedChoices=Array(groups.length).fill(-1);
- $('instruction-builder').innerHTML=groups.map((group,i)=>`<section class="choice-step"><b><span>${i+1}</span>${group.prompt}</b><div>${group.options.map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${option}</code></button>`).join('')}</div></section>`).join('');
- $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{selectedChoices[Number(button.dataset.step)]=Number(button.dataset.choice);playSound('select');renderBuilder();$('code-editor').value=selectedChoices.map((choice,i)=>choice<0?'':instructionChoices[currentLevel][i].options[choice]).filter(Boolean).join('\n');updateLines()}));
+ if(activeOptions.length!==groups.length)prepareChoices();
+ $('instruction-builder').innerHTML=groups.map((group,i)=>`<section class="choice-step"><b><span>${i+1}</span>${group.prompt}</b><div>${activeOptions[i].map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${option}</code></button>`).join('')}</div></section>`).join('');
+ $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{selectedChoices[Number(button.dataset.step)]=Number(button.dataset.choice);playSound('select');renderBuilder();$('code-editor').value=selectedChoices.map((choice,i)=>choice<0?'':activeOptions[i][choice]).filter(Boolean).join('\n');updateLines()}));
 }
-function openPlayground(){ $('playground').hidden=false; $('playground-level').textContent=currentLevel+1; selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1);exampleRevealed=false;renderBuilder();$('manual-code').open=false;$('code-editor').value=''; $('run-button').innerHTML='<span>▶</span> Run code'; $('console').className='console'; $('console').innerHTML='<span class="console-mark">›</span> Choose an instruction for each step, then run your code.'; updateLines(); $('playground').scrollIntoView({behavior:'smooth',block:'start'}); }
+function openPlayground(){ $('playground').hidden=false; $('playground-level').textContent=currentLevel+1;prepareChoices();exampleRevealed=false;renderBuilder();$('manual-code').open=false;$('code-editor').value=''; $('run-button').disabled=false;$('run-button').innerHTML='<span>▶</span> Run code'; $('console').className='console'; $('console').innerHTML='<span class="console-mark">›</span> Choose an instruction for each step, then run your code.'; updateLines(); $('playground').scrollIntoView({behavior:'smooth',block:'start'}); }
 function updateLines(){const n=$('code-editor').value.split('\n').length;$('line-numbers').innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>')}
 function runCode(){
  if(selectedChoices.some(choice=>choice<0)&&!$('manual-code').open&&!exampleRevealed){$('console').className='console';$('console').innerHTML='<span class="console-mark">›</span> Choose one instruction for every step, or open the code editor to write your own.';return}
  const code=$('code-editor').value.toLowerCase().replace(/\/\/.*$/gm,'');
+ const attemptedLevel=currentLevel;
+ $('run-button').disabled=true;
  playSound('run');
  $('runner').className='runner moving'; $('console').className='console'; $('console').innerHTML='<span class="console-mark">›</span> Stepping through the processor…'; $('scene-caption').textContent='Instructions move through the CPU datapath.';
- window.setTimeout(()=>{if(levels[currentLevel].check(code)){ playSound('success');$('runner').className='runner success'; $('console').className='console success'; $('console').innerHTML=`<span class="console-mark">✓</span> ${levels[currentLevel].feedback}`; $('scene-caption').textContent=levels[currentLevel].readout;showPipeline(levels[currentLevel]);
-   if(currentLevel>=progress.completed){progress.completed=Math.min(levels.length,currentLevel+1);saveProgress();render();showPipeline(levels[currentLevel])}
-   const button=$('run-button');button.innerHTML=progress.completed===levels.length?'✦ All stages complete':'✦ Stage complete — next stage →';
- }else{playSound('error'); $('runner').className='runner'; $('console').className='console error'; $('console').innerHTML='<span class="console-mark">↻</span> Not quite yet. Check the instruction order and try again.'; $('scene-caption').textContent='The processor is waiting for a valid instruction sequence.';}},650);
+ window.setTimeout(()=>{const level=levels[attemptedLevel];if(level.check(code)){playSound('success');$('runner').className='runner success';$('console').className='console success';$('console').innerHTML=`<span class="console-mark">✓</span> ${level.feedback}`;$('scene-caption').textContent=level.readout;showPipeline(level);
+   if(attemptedLevel>=progress.completed){progress.completed=Math.min(levels.length,attemptedLevel+1);saveProgress();render();showPipeline(level)}
+   const isFinalStage=attemptedLevel===levels.length-1;
+   $('run-button').innerHTML=isFinalStage?'✦ Journey complete':'✦ Stage complete — next stage →';
+   $('run-button').disabled=isFinalStage;
+   if(isFinalStage)window.setTimeout(()=>{if(!$('finish-dialog').open)$('finish-dialog').showModal()},1200);
+ }else{playSound('error');$('runner').className='runner';$('console').className='console error';$('console').innerHTML='<span class="console-mark">↻</span> Not quite yet. Check the instruction order and try again.';$('scene-caption').textContent='The processor is waiting for a valid instruction sequence.';$('run-button').disabled=false;}},650);
 }
 $('start-button').addEventListener('click',openPlayground); $('close-playground').addEventListener('click',()=>$('playground').hidden=true);
 $('run-button').addEventListener('click',()=>{if($('run-button').textContent.includes('next stage')){currentLevel=Math.min(progress.completed,levels.length-1);render();resetScene();openPlayground();return}if(progress.completed===levels.length&&$('run-button').textContent.includes('All stages complete'))return;runCode()}); $('code-editor').addEventListener('input',updateLines); $('reset-code').addEventListener('click',()=>{selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1);exampleRevealed=false;renderBuilder();$('code-editor').value='';updateLines();resetScene()}); $('show-solution').addEventListener('click',()=>{exampleRevealed=true;$('code-editor').value=levels[currentLevel].code;updateLines();$('console').className='console';$('console').innerHTML='<span class="console-mark">✧</span> Example revealed. Edit it or run it to see what the CPU does.'});
@@ -97,6 +108,9 @@ $('guide-button').addEventListener('click',()=>$('guide-dialog').showModal());
 $('close-guide').addEventListener('click',()=>$('guide-dialog').close());
 $('guide-dialog').addEventListener('click',event=>{if(event.target===$('guide-dialog'))$('guide-dialog').close()});
 $('sound-toggle').addEventListener('click',()=>setSound(!soundOn));
+$('restart-game').addEventListener('click',()=>{progress={completed:0};currentLevel=0;saveProgress();selectedChoices=[];activeOptions=[];exampleRevealed=false;$('playground').hidden=true;$('finish-dialog').close();render();resetScene();window.scrollTo({top:0,behavior:'smooth'})});
+$('finish-dialog').addEventListener('cancel',event=>event.preventDefault());
 $('map-button').addEventListener('click',()=>$('level-list').scrollIntoView({behavior:'smooth',block:'center'}));
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('playground').hidden){e.preventDefault();runCode()}});
 render();
+if(progress.completed===levels.length)$('finish-dialog').showModal();
