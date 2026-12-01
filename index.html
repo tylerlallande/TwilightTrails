@@ -28,11 +28,11 @@
 
       <section class="game-layout" aria-label="CPU adventure">
         <aside class="journey-card glass-card">
-          <div class="card-kicker">YOUR JOURNEY <span>01 / 05</span></div>
+          <div class="card-kicker">YOUR JOURNEY <span id="journey-count">01 / 06</span></div>
           <h2>Inside the<br>processor.</h2>
           <p class="journey-intro">Follow an instruction from memory to the datapath and out into the world.</p>
           <div class="level-list" id="level-list"></div>
-          <div class="journey-foot"><span class="moon-icon">☾</span><span><b>5 trails</b><small>From first steps to clever loops</small></span></div>
+          <div class="journey-foot"><span class="moon-icon">☾</span><span><b>6 stages</b><small>From CPU basics to pipeline timing</small></span></div>
         </aside>
 
         <section class="trail-card" aria-label="Trail map and active level">
@@ -48,7 +48,7 @@
             <div class="map-overlay"><span class="overlay-dot"></span><span id="scene-caption">A path appears where your code begins.</span></div>
             <div class="map-coordinates">47°57' N &nbsp; 124°23' W</div>
           </div>
-          <div class="trail-status"><div class="status-copy"><span class="status-icon">✧</span><span><b id="level-name">First steps</b><small id="level-subtitle">Meet the trail. Learn your first command.</small></span></div><div class="difficulty"><span>TRAIL</span><b id="difficulty-label">GENTLE</b><div class="difficulty-dots" id="difficulty-dots"><i class="lit"></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="trail-status"><div class="status-copy"><span class="status-icon">✧</span><span><b id="level-name">First steps</b><small id="level-subtitle">Meet your first CPU task.</small></span></div><div class="difficulty"><span>STAGE</span><b id="difficulty-label">GENTLE</b><div class="difficulty-dots" id="difficulty-dots"><i class="lit"></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
           <div class="cpu-panel"><div class="cpu-panel-head"><span>FIVE-STAGE DATAPATH</span><b id="cpu-readout">PC 0x00 <i>·</i> IDLE</b></div><div class="pipeline" id="pipeline"><div class="pipe-stage"><span>IF</span><small>FETCH</small></div><b>›</b><div class="pipe-stage"><span>ID</span><small>DECODE</small></div><b>›</b><div class="pipe-stage"><span>EX</span><small>EXECUTE</small></div><b>›</b><div class="pipe-stage"><span>MEM</span><small>MEMORY</small></div><b>›</b><div class="pipe-stage"><span>WB</span><small>WRITEBACK</small></div></div></div>
         </section>
 
@@ -58,21 +58,21 @@
           <div class="skill-row"><span>YOU'LL PRACTICE</span><b id="skill-label">Commands</b></div>
           <div class="mission-divider"></div>
           <div class="hint-block"><span class="hint-icon">✧</span><p id="hint-text">Need help? Start with the idea in the lesson brief. You can reveal an example if you get stuck.</p></div>
-          <button class="primary-button" id="start-button"><span>Start lesson 1</span><span class="button-arrow">↓</span></button>
+          <button class="primary-button" id="start-button"><span>Start stage 1</span><span class="button-arrow">↓</span></button>
           <div class="unlock-note"><span>◈</span><span>Finish a lesson to unlock the next one</span></div>
         </aside>
       </section>
 
-      <section class="bottom-row"><div class="progress-block"><div class="progress-heading"><span>YOUR NIGHT'S JOURNEY</span><b id="progress-label">0 of 5 trails complete</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-chapters"><span>THE BEGINNING</span><span>THE DEEP WOODS</span><span>HOME BEFORE DAWN</span></div></div><div class="project-note"><span>✧</span><span>5 CPU MISSIONS <b>·</b> NO DOWNLOAD</span></div></section>
+      <section class="bottom-row"><div class="progress-block"><div class="progress-heading"><span>YOUR NIGHT'S JOURNEY</span><b id="progress-label">0 of 6 stages complete</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-chapters"><span>THE BEGINNING</span><span>THE DEEP WOODS</span><span>HOME BEFORE DAWN</span></div></div><div class="project-note"><span>✧</span><span>6 CPU STAGES <b>·</b> NO DOWNLOAD</span></div></section>
 
       <section class="playground" id="playground" aria-label="Assembly playground" hidden>
-        <div class="playground-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> LESSON <span id="playground-level">1</span> OF 5</div><h2>Read the goal, then run the code.</h2></div><button class="close-playground" id="close-playground" aria-label="Close lesson">×</button></div>
+        <div class="playground-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> STAGE <span id="playground-level">1</span> OF 6</div><h2>Read the goal, then build your sequence.</h2></div><button class="close-playground" id="close-playground" aria-label="Close stage">×</button></div>
         <div class="workbench">
           <div class="lesson-pane"><div class="pane-heading"><span class="pane-icon">✧</span> THE BRIEF</div><h3 id="brief-title">A message for the CPU</h3><p id="brief-copy">Read the challenge, write your own instruction, then run it.</p><div class="goal-box"><span>GOAL</span><b id="brief-goal">Complete the challenge.</b></div><div class="hint-card"><span>NEED AN EXAMPLE?</span><p id="brief-hint">Try the challenge yourself first. Reveal an example only if you get stuck.</p></div><div class="lesson-step"><span>✦</span><span>Press Run code to check your instructions and watch the datapath respond.</span></div></div>
-          <div class="editor-pane"><div class="editor-toolbar"><span class="file-dot"></span><span>twilight-cpu.s</span><span class="editor-mode">BUILD WITH SUGGESTIONS</span><button class="reset-code" id="reset-code">Clear</button></div><div class="instruction-builder" id="instruction-builder" aria-label="Choose instructions"></div><details class="manual-code"><summary>Prefer to type the code?</summary><div class="editor-wrap"><div class="line-numbers" id="line-numbers">1<br>2<br>3<br>4<br>5<br>6</div><textarea id="code-editor" aria-label="Write assembly code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></details><div class="editor-bottom"><span><i></i> READY TO RUN</span><span>⌘ ↵ <small>to run</small></span></div><div class="console" id="console" aria-live="polite"><span class="console-mark">›</span> Choose an instruction for each step, then run your code.</div><div class="editor-actions"><button class="text-button" id="show-solution">Reveal an example</button><button class="run-button" id="run-button"><span>▶</span> Run code</button></div></div>
+          <div class="editor-pane"><div class="editor-toolbar"><span class="file-dot"></span><span>twilight-cpu.s</span><span class="editor-mode">BUILD WITH SUGGESTIONS</span><button class="reset-code" id="reset-code">Clear</button></div><div class="instruction-builder" id="instruction-builder" aria-label="Choose instructions"></div><details class="manual-code" id="manual-code"><summary>Prefer to type the code?</summary><div class="editor-wrap"><div class="line-numbers" id="line-numbers">1<br>2<br>3<br>4<br>5<br>6</div><textarea id="code-editor" aria-label="Write assembly code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></details><div class="editor-bottom"><span><i></i> READY TO RUN</span><span>⌘ ↵ <small>to run</small></span></div><div class="console" id="console" aria-live="polite"><span class="console-mark">›</span> Choose an instruction for each step, then run your code.</div><div class="editor-actions"><button class="text-button" id="show-solution">Reveal an example</button><button class="run-button" id="run-button"><span>▶</span> Run code</button></div></div>
         </div>
       </section>
-      <footer><span>LEARNING OBJECTIVE: TRACE INSTRUCTIONS THROUGH A CPU</span><span>THE NIGHT IS YOURS <b>✧</b></span></footer>
+      <footer><span>LEARNING OBJECTIVE: PREDICT REGISTER, MEMORY, BRANCH, AND PIPELINE BEHAVIOR</span><span>THE NIGHT IS YOURS <b>✧</b></span></footer>
     </main>
   </div>
   <script src="app.js"></script>
