@@ -14,7 +14,7 @@ After completing the game, players should be able to explain the instruction cyc
 4. Select **Run code** or press **⌘/Ctrl + Enter**. Watch instructions move through the five-stage pipeline; registers and memory update as the run proceeds. Use the timing chart to inspect or replay cycles.
 5. At each chapter’s finish, continue to the next chapter, choose an unlocked chapter, or restart the current chapter. Chapter 5 ends with a congratulations screen. Progress is saved in browser local storage.
 
-**Reveal an example** shows the current stage's complete solution. **Clear** resets your choices without running them.
+**Need a hint?** offers a similar example and a nudge without giving the current stage's answer. **Reveal an example** shows the complete solution. **Clear** resets your choices without running them.
 
 ## The chapters
 
