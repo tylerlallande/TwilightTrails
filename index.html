@@ -15,28 +15,25 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Twilight Trails home"><span class="brand-mark">✦</span><span>twilight<span class="brand-light"> trails</span></span></a>
       <nav class="top-nav" aria-label="Main navigation"><button class="nav-item active" id="map-button"><span>⌂</span> Lessons</button><button class="nav-item" id="guide-button"><span>?</span> How to play</button></nav>
-      <div class="top-stats"><div class="streak"><span class="sun-dot">✧</span><span><b id="streak-count">0</b> sparks</span></div><div class="avatar" title="Your explorer profile">E</div></div>
+      <div class="top-stats"><div class="header-progress"><span>PROGRESS</span><b id="header-progress">0 / 6</b></div><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="sound-glyph" aria-hidden="true">♪</span><span id="sound-label">Sound off</span></button></div>
     </header>
 
     <main>
       <section class="welcome-row">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR FIRST CPU LESSON</div><h1>Write a little code.<br><em>See what the CPU does.</em></h1><p class="welcome-copy">Solve each small challenge by writing instructions, then run your code to see how the processor responds.</p></div>
-        <div class="chapter-pill"><span class="pulse"></span><span>CHAPTER ONE</span><b>Forks, Washington</b></div>
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> A HANDS-ON CPU ADVENTURE</div><h1>Choose a stage.<br><em>Make the processor move.</em></h1><p class="welcome-copy">Build an instruction sequence from suggestions, run it, and watch the datapath respond.</p></div>
       </section>
-
-      <section class="how-to" id="how-to" aria-label="How to play"><b>HOW TO PLAY</b><span><i>1</i> Choose a lesson</span><span><i>2</i> Read the goal</span><span><i>3</i> Pick an instruction at each step</span><span><i>4</i> Press <strong>Run code</strong></span></section>
 
       <section class="game-layout" aria-label="CPU adventure">
         <aside class="journey-card glass-card">
-          <div class="card-kicker">YOUR JOURNEY <span id="journey-count">01 / 06</span></div>
-          <h2>Inside the<br>processor.</h2>
-          <p class="journey-intro">Follow an instruction from memory to the datapath and out into the world.</p>
+          <div class="card-kicker">CHOOSE A STAGE <span id="journey-count">01 / 06</span></div>
+          <h2>Your route.</h2>
+          <p class="journey-intro">Each stop explores a different part of the processor.</p>
           <div class="level-list" id="level-list"></div>
-          <div class="journey-foot"><span class="moon-icon">☾</span><span><b>6 stages</b><small>From CPU basics to pipeline timing</small></span></div>
+          <div class="journey-foot"><span class="moon-icon">☾</span><span><b>Six connected challenges</b><small>CPU, registers, memory, cache, branches, pipeline</small></span></div>
         </aside>
 
         <section class="trail-card" aria-label="Trail map and active level">
-          <div class="trail-topline"><div class="map-label"><span class="map-pin">⌖</span> OLYMPIC PENINSULA <span class="map-divider">/</span> <b id="map-region">THE QUIET ROAD</b></div><div class="weather"><span>☾</span> 48° <i>·</i> misty</div></div>
+          <div class="trail-topline"><div class="map-label"><span class="map-pin">⌖</span> CURRENT STAGE <span class="map-divider">/</span> <b id="map-region">THE CONTROL ROOM</b></div><div class="weather"><span>✦</span> CPU DATAPATH</div></div>
           <div class="map-scene" id="map-scene">
             <div class="map-sky"><span class="star star-a">✦</span><span class="star star-b">·</span><span class="star star-c">✧</span><span class="star star-d">·</span><span class="star star-e">✦</span><span class="moon"></span><div class="ridge ridge-back"></div><div class="ridge ridge-front"></div></div>
             <div class="forest forest-left"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div><div class="forest forest-right"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div>
@@ -44,7 +41,7 @@
             <div class="trail-marker marker-start"><span>START</span></div><div class="trail-marker marker-end"><span id="goal-marker">HOME</span></div>
             <div class="crystal crystal-one">✦</div><div class="crystal crystal-two">✦</div>
             <div class="wolf wolf-one">🐺</div><div class="wolf wolf-two">🐺</div>
-            <div class="runner" id="runner"><span>🧍🏻‍♀️</span></div>
+            <div class="runner" id="runner" aria-hidden="true"><span><svg viewBox="0 0 48 72"><circle cx="25" cy="10" r="8" fill="#f0d8bd"/><path d="M17 20q8-5 16 0l4 22H13Z" fill="#d7c1e8"/><path d="M15 25 6 39m25-14 9 12" fill="none" stroke="#f0d8bd" stroke-width="5" stroke-linecap="round"/><path d="m19 42-3 23m12-23 5 23" fill="none" stroke="#c69d80" stroke-width="6" stroke-linecap="round"/><path d="M33 24q8 4 3 17l-5-1Z" fill="#e8bd87"/></svg></span></div>
             <div class="map-overlay"><span class="overlay-dot"></span><span id="scene-caption">A path appears where your code begins.</span></div>
             <div class="map-coordinates">47°57' N &nbsp; 124°23' W</div>
           </div>
@@ -53,7 +50,7 @@
         </section>
 
         <aside class="mission-card glass-card">
-          <div class="mission-heading"><div><div class="card-kicker">TONIGHT'S CHALLENGE</div><h2 id="mission-title">Follow the<br>lanterns.</h2></div><div class="mission-number" id="mission-number">01</div></div>
+          <div class="mission-heading"><div><div class="card-kicker">YOUR TASK</div><h2 id="mission-title">Wake the processor.</h2></div><div class="mission-number" id="mission-number">01</div></div>
           <div class="objective-label"><span>◎</span> YOUR OBJECTIVE</div><p class="objective" id="objective-text">Complete the coding challenge in the lesson.</p>
           <div class="skill-row"><span>YOU'LL PRACTICE</span><b id="skill-label">Commands</b></div>
           <div class="mission-divider"></div>
@@ -63,7 +60,7 @@
         </aside>
       </section>
 
-      <section class="bottom-row"><div class="progress-block"><div class="progress-heading"><span>YOUR NIGHT'S JOURNEY</span><b id="progress-label">0 of 6 stages complete</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-chapters"><span>THE BEGINNING</span><span>THE DEEP WOODS</span><span>HOME BEFORE DAWN</span></div></div><div class="project-note"><span>✧</span><span>6 CPU STAGES <b>·</b> NO DOWNLOAD</span></div></section>
+      <section class="bottom-row"><div class="progress-block"><div class="progress-heading"><span>STAGE PROGRESS</span><b id="progress-label">0 of 6 stages complete</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-chapters"><span>CPU BASICS</span><span>MEMORY</span><span>PIPELINE</span></div></div></section>
 
       <section class="playground" id="playground" aria-label="Assembly playground" hidden>
         <div class="playground-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> STAGE <span id="playground-level">1</span> OF 6</div><h2>Read the goal, then build your sequence.</h2></div><button class="close-playground" id="close-playground" aria-label="Close stage">×</button></div>
@@ -75,6 +72,11 @@
       <footer><span>LEARNING OBJECTIVE: PREDICT REGISTER, MEMORY, BRANCH, AND PIPELINE BEHAVIOR</span><span>THE NIGHT IS YOURS <b>✧</b></span></footer>
     </main>
   </div>
+  <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
+    <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK GUIDE</div><h2 id="guide-title">How to play</h2></div><button class="close-playground" id="close-guide" type="button" aria-label="Close how to play">×</button></div>
+    <ol class="guide-steps"><li><b>Choose a stage</b><span>Pick the next open stop in the route list.</span></li><li><b>Read the task</b><span>The brief explains the CPU concept and what your sequence needs to do.</span></li><li><b>Build your sequence</b><span>Choose one suggested instruction at each step. Open the code editor if you prefer typing.</span></li><li><b>Run and learn</b><span>Watch the datapath light up. A correct sequence completes the stage and opens the next one.</span></li></ol>
+    <div class="guide-tip"><span>♪</span><span>Use the sound button in the header to turn on ambient music and interface sounds.</span></div>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
