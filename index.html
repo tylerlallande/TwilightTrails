@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090d1e" />
+  <title>Twilight Trails — Inside the CPU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Twilight Trails home"><span class="brand-mark">✦</span><span>twilight<span class="brand-light"> trails</span></span></a>
+      <nav class="top-nav" aria-label="Main navigation"><button class="nav-item active"><span>⌂</span> Trail map</button><button class="nav-item" id="guide-button"><span>⌘</span> Field guide</button></nav>
+      <div class="top-stats"><div class="streak"><span class="sun-dot">✧</span><span><b id="streak-count">0</b> sparks</span></div><div class="avatar" title="Your explorer profile">E</div></div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE CODE. A LOT OF COURAGE.</div><h1>Find your way <em>through the night.</em></h1><p class="welcome-copy">Explore how a processor thinks, one twilight trail at a time.</p></div>
+        <div class="chapter-pill"><span class="pulse"></span><span>CHAPTER ONE</span><b>Forks, Washington</b></div>
+      </section>
+
+      <section class="game-layout" aria-label="CPU adventure">
+        <aside class="journey-card glass-card">
+          <div class="card-kicker">YOUR JOURNEY <span>01 / 05</span></div>
+          <h2>Inside the<br>processor.</h2>
+          <p class="journey-intro">Follow an instruction from memory to the datapath and out into the world.</p>
+          <div class="level-list" id="level-list"></div>
+          <div class="journey-foot"><span class="moon-icon">☾</span><span><b>5 trails</b><small>From first steps to clever loops</small></span></div>
+        </aside>
+
+        <section class="trail-card" aria-label="Trail map and active level">
+          <div class="trail-topline"><div class="map-label"><span class="map-pin">⌖</span> OLYMPIC PENINSULA <span class="map-divider">/</span> <b id="map-region">THE QUIET ROAD</b></div><div class="weather"><span>☾</span> 48° <i>·</i> misty</div></div>
+          <div class="map-scene" id="map-scene">
+            <div class="map-sky"><span class="star star-a">✦</span><span class="star star-b">·</span><span class="star star-c">✧</span><span class="star star-d">·</span><span class="star star-e">✦</span><span class="moon"></span><div class="ridge ridge-back"></div><div class="ridge ridge-front"></div></div>
+            <div class="forest forest-left"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div><div class="forest forest-right"><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span><span>♠</span></div>
+            <svg class="road" viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true"><path d="M462 420 C445 345 490 315 458 255 C424 193 454 150 442 103 C431 56 457 24 450 0"/><path class="road-center" d="M462 420 C445 345 490 315 458 255 C424 193 454 150 442 103 C431 56 457 24 450 0"/></svg>
+            <div class="trail-marker marker-start"><span>START</span></div><div class="trail-marker marker-end"><span id="goal-marker">HOME</span></div>
+            <div class="crystal crystal-one">✦</div><div class="crystal crystal-two">✦</div>
+            <div class="wolf wolf-one">🐺</div><div class="wolf wolf-two">🐺</div>
+            <div class="runner" id="runner"><span>🧍🏻‍♀️</span></div>
+            <div class="map-overlay"><span class="overlay-dot"></span><span id="scene-caption">A path appears where your code begins.</span></div>
+            <div class="map-coordinates">47°57' N &nbsp; 124°23' W</div>
+          </div>
+          <div class="trail-status"><div class="status-copy"><span class="status-icon">✧</span><span><b id="level-name">First steps</b><small id="level-subtitle">Meet the trail. Learn your first command.</small></span></div><div class="difficulty"><span>TRAIL</span><b id="difficulty-label">GENTLE</b><div class="difficulty-dots" id="difficulty-dots"><i class="lit"></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="cpu-panel"><div class="cpu-panel-head"><span>FIVE-STAGE DATAPATH</span><b id="cpu-readout">PC 0x00 <i>·</i> IDLE</b></div><div class="pipeline" id="pipeline"><div class="pipe-stage"><span>IF</span><small>FETCH</small></div><b>›</b><div class="pipe-stage"><span>ID</span><small>DECODE</small></div><b>›</b><div class="pipe-stage"><span>EX</span><small>EXECUTE</small></div><b>›</b><div class="pipe-stage"><span>MEM</span><small>MEMORY</small></div><b>›</b><div class="pipe-stage"><span>WB</span><small>WRITEBACK</small></div></div></div>
+        </section>
+
+        <aside class="mission-card glass-card">
+          <div class="mission-heading"><div><div class="card-kicker">TONIGHT'S CHALLENGE</div><h2 id="mission-title">Follow the<br>lanterns.</h2></div><div class="mission-number" id="mission-number">01</div></div>
+          <div class="objective-label"><span>◎</span> YOUR OBJECTIVE</div><p class="objective" id="objective-text">Guide your explorer down the path to the warm light.</p>
+          <div class="skill-row"><span>YOU'LL PRACTICE</span><b id="skill-label">Commands</b></div>
+          <div class="mission-divider"></div>
+          <div class="hint-block"><span class="hint-icon">✧</span><p id="hint-text">Every adventure starts with a single step. Try <code>moveForward()</code>.</p></div>
+          <button class="primary-button" id="start-button"><span>Open the trail</span><span class="button-arrow">↗</span></button>
+          <div class="unlock-note"><span>◈</span><span>Complete each trail to unlock the next</span></div>
+        </aside>
+      </section>
+
+      <section class="bottom-row"><div class="progress-block"><div class="progress-heading"><span>YOUR NIGHT'S JOURNEY</span><b id="progress-label">0 of 5 trails complete</b></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><div class="progress-chapters"><span>THE BEGINNING</span><span>THE DEEP WOODS</span><span>HOME BEFORE DAWN</span></div></div><div class="project-note"><span>✧</span><span>5 CPU MISSIONS <b>·</b> NO DOWNLOAD</span></div></section>
+
+      <section class="playground" id="playground" aria-label="Assembly playground" hidden>
+        <div class="playground-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR PLAYGROUND</div><h2>Make the next move.</h2></div><button class="close-playground" id="close-playground" aria-label="Close playground">×</button></div>
+        <div class="workbench">
+          <div class="lesson-pane"><div class="pane-heading"><span class="pane-icon">✧</span> THE BRIEF</div><h3 id="brief-title">A message for the CPU</h3><p id="brief-copy">Write a MOV instruction, then watch the processor work through it.</p><div class="goal-box"><span>GOAL</span><b id="brief-goal">Execute MOV R1, 1</b></div><div class="hint-card"><span>NEED A HINT?</span><p id="brief-hint">The CPU fetches an instruction, decodes its opcode, then executes it.</p></div><div class="lesson-step"><span>✦</span><span>Run your assembly to watch the CPU datapath respond.</span></div></div>
+          <div class="editor-pane"><div class="editor-toolbar"><span class="file-dot"></span><span>twilight-cpu.s</span><span class="editor-mode">ASSEMBLY PLAYGROUND</span><button class="reset-code" id="reset-code">Reset</button></div><div class="editor-wrap"><div class="line-numbers" id="line-numbers">1<br>2<br>3<br>4<br>5<br>6</div><textarea id="code-editor" aria-label="Write assembly code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div><div class="editor-bottom"><span><i></i> READY TO RUN</span><span>⌘ ↵ <small>to run</small></span></div><div class="console" id="console" aria-live="polite"><span class="console-mark">›</span> Your playground is ready when you are.</div><div class="editor-actions"><button class="text-button" id="show-solution">Show me an example</button><button class="run-button" id="run-button"><span>▶</span> Run code</button></div></div>
+        </div>
+      </section>
+      <footer><span>LEARNING OBJECTIVE: TRACE INSTRUCTIONS THROUGH A CPU</span><span>THE NIGHT IS YOURS <b>✧</b></span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
