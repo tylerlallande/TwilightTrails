@@ -247,6 +247,9 @@ function moveRobot(stop){
 function renderRoute(){
   const offset=chapterStart(currentChapter),chapterProgress=progress.completedByChapter[currentChapter];
   moveRobot(chapterProgress);
+  const menu=$("chapter-menu-list");
+  menu.innerHTML=chapterInfo.map((chapter,index)=>{const done=progress.completedByChapter[index],unlocked=index<progress.unlockedChapters,state=done===stagesPerChapter?"Complete":unlocked?"In progress":`Locked · finish Chapter ${index} to unlock`;return `<li><button type="button" class="chapter-menu-item ${index===currentChapter?"current":""}" data-chapter="${index}" ${unlocked?"":"disabled"} ${index===currentChapter?"aria-current=\"step\"":""}><span class="chapter-menu-title">${index+1}. ${chapter.title}</span><span class="chapter-menu-status">${done}/${stagesPerChapter} stages · ${state}</span></button></li>`}).join("");
+  menu.querySelectorAll("[data-chapter]").forEach(button=>button.addEventListener("click",()=>loadChapter(Number(button.dataset.chapter))));
   $('chapter-count').textContent=`CHAPTER ${currentChapter+1} · ${chapterInfo[currentChapter].title} · STAGE ${Math.min(currentLevel-offset+1,stagesPerChapter)} OF ${stagesPerChapter}`;
   $('level-list').innerHTML=levels.slice(offset,offset+stagesPerChapter).map((item,local)=>{const done=local<chapterProgress,unlocked=local<=chapterProgress,state=done?'complete':unlocked?'open':'locked',global=offset+local;return `<li class="${done?'done':''}"><button type="button" class="stop ${global===currentLevel?'selected':''} ${done?'completed':''}" data-level="${global}" ${unlocked?'':'disabled'} ${global===currentLevel?'aria-current="step"':''} aria-label="Chapter ${currentChapter+1}, stage ${local+1}: ${item.short}, ${state}"><i>${done?'✓':local+1}</i><span>${item.short}</span></button></li>`}).join('');
   $('level-list').querySelectorAll('.stop').forEach(button=>button.addEventListener('click',()=>{playSound('select');loadStage(Number(button.dataset.level))}));

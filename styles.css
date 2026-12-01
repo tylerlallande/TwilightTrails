@@ -39,6 +39,14 @@ button:disabled{cursor:default}
 .game{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:16px;max-width:1700px;height:calc(100vh - 78px);height:calc(100dvh - 78px);min-height:620px;margin:auto;padding:16px 20px}
 .mission{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .mission-scroll{flex:1;min-height:0;overflow:auto;padding:20px 22px;scrollbar-width:thin}
+.chapter-menu{margin:0 0 16px;padding:12px;background:#0d1d29;border:1px solid var(--line);border-radius:10px}
+.chapter-menu>p{margin:0 0 8px;color:var(--muted);font:500 10px var(--mono);letter-spacing:.12em}
+.chapter-menu ol{display:grid;gap:6px;padding:0;list-style:none}
+.chapter-menu-item{display:flex;width:100%;flex-direction:column;gap:2px;padding:8px 10px;background:#102230;border:1px solid var(--line);border-radius:7px;text-align:left}
+.chapter-menu-item.current{border-color:var(--mint);background:#142b32}
+.chapter-menu-item:disabled{opacity:.68}
+.chapter-menu-title{font-size:13px;font-weight:600}
+.chapter-menu-status{color:var(--muted);font-size:11px}
 .stage-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
 .stage-meta span:last-child{color:var(--ridge)}
 h1{margin:8px 0;font:600 28px/1.18 var(--display);text-wrap:balance}

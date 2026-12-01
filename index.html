@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=chapter-menu" />
 </head>
 <body>
   <header class="topbar">
@@ -25,6 +25,7 @@
   <main class="game">
     <section class="mission" aria-labelledby="mission-title">
       <div class="mission-scroll" id="mission-scroll">
+        <nav class="chapter-menu" aria-label="Chapter menu"><p>YOUR TRAIL</p><ol id="chapter-menu-list"><li><span class="chapter-menu-item current"><span class="chapter-menu-title">1. CPU Foundations</span><span class="chapter-menu-status">5 stages · Current chapter</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">2. Memory &amp; Storage</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 1 to unlock</span></span></li><li><span class="chapter-menu-item locked"><span class="chapter-menu-title">3. Pipeline &amp; Performance</span><span class="chapter-menu-status">5 stages · Locked · Finish Chapter 2 to unlock</span></span></li></ol></nav>
         <p class="stage-meta"><span id="chapter-count">CHAPTER 1 · CPU FOUNDATIONS · STAGE 1 OF 5</span><span id="skill-label"></span></p>
         <h1 id="mission-title"></h1>
         <p class="brief" id="brief-copy"></p>
@@ -135,6 +136,6 @@
     <p id="restart-confirm-copy">Your stage progress will be reset and the game will return to stage 1.</p>
     <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
-  <script src="app.js"></script>
+  <script src="app.js?v=chapter-menu"></script>
 </body>
 </html>
