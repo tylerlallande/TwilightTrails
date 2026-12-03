@@ -30,7 +30,6 @@
         <p class="stage-meta"><span id="chapter-count">CHAPTER 1 · CPU BASICS · STAGE 1 OF 5</span><span id="skill-label"></span></p>
         <h1 id="mission-title"></h1>
         <details class="mission-context"><summary>About this lesson</summary><p class="brief" id="brief-copy"></p></details>
-        <p class="goal"><b>Goal</b> <span id="brief-goal"></span></p>
         <p id="run-score" class="run-score" aria-live="polite"></p>
         <section class="story-card" id="story-card" aria-labelledby="story-heading">
           <div class="story-card-head"><b id="story-heading">TRAIL STORY</b><span id="story-state">IN PROGRESS</span></div>
@@ -44,6 +43,7 @@
           <p class="debrief-state" id="debrief-state"></p>
           <p class="debrief-note" id="debrief-note"></p>
         </details>
+        <p class="goal"><b>Goal</b> <span id="brief-goal"></span></p>
         <div class="builder-head"><h2 id="challenge-heading">Your program</h2><span class="format-tag" id="format-tag">INSTRUCTION PICK</span><button class="link" id="reset-code" type="button">Clear</button></div>
         <div class="instruction-builder" id="instruction-builder"></div>
         <input id="code-editor" type="hidden" value="" />
@@ -177,7 +177,7 @@
 
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK GUIDE</div><h2 id="guide-title">How to play</h2></div><button class="close-playground" id="close-guide" type="button" aria-label="Close how to play">×</button></div>
-    <ol class="guide-steps"><li><b>Follow the trail</b><span>Clear five stages to unlock each new chapter.</span></li><li><b>Build a CPU route</b><span>Choose one instruction for each step, run it, and watch the robot carry your result through the CPU.</span></li><li><b>Earn trail stars</b><span>Clear a stage for one star, meet its cycle target for another, and solve it on your first try for a bonus. Hints do not reduce your score.</span></li><li><b>Collect chapter relics</b><span>Finish each chapter to recover a relic. Complete the whole trail to collect all five.</span></li><li><b>Learn from the run</b><span>Use the debrief after a run to understand the CPU effects of the sequence you chose.</span></li></ol>
+    <ol class="guide-steps"><li><b>Follow the trail</b><span>Clear five stages to unlock each new chapter.</span></li><li><b>Try each kind of challenge</b><span>Forecast a result, trace memory and cache behavior, schedule the pipeline, and combine the ideas in the capstone.</span></li><li><b>Build a CPU route</b><span>Choose an action for each question, make any requested prediction, then run the route and watch the robot carry the result through the CPU.</span></li><li><b>Earn trail stars</b><span>Clear a stage for one star, meet its cycle target for another, and solve it on your first try for a bonus. Hints do not reduce your score.</span></li><li><b>Collect chapter relics</b><span>Finish each chapter to recover a relic. Complete the whole trail to collect all five.</span></li><li><b>Learn from the run</b><span>Use the debrief after a run to understand the CPU effects of the sequence you chose.</span></li></ol>
     <div class="guide-tip"><span>♪</span><span>Ambient music and interface sounds start enabled. Use the header button to mute or turn them back on.</span></div>
   </dialog>
   <dialog class="guide-dialog" id="objective-dialog" aria-labelledby="objective-title">
@@ -191,7 +191,7 @@
     <p id="finish-copy"></p>
     <div class="artifact-reward" id="artifact-reward"><span class="artifact-icon" id="artifact-icon" aria-hidden="true">✦</span><span><small>TRAIL RELIC COLLECTED</small><b id="artifact-name">Core Chip</b></span></div>
     <div class="finish-summary"><span id="finish-count">0/15</span><span><b id="finish-summary-title">Trail stars · CPU Basics</b><small id="finish-summary-topic"></small></span></div>
-    <div class="chapter-finish-actions"><button class="primary-button" id="continue-chapter" type="button">Continue to next chapter →</button><button class="secondary-button" id="restart-chapter" type="button">Restart this chapter</button></div>
+    <div class="chapter-finish-actions"><button class="primary-button" id="continue-chapter" type="button">Continue to next chapter →</button><button class="secondary-button" id="view-finale-relics" type="button">View relic collection</button><button class="secondary-button" id="restart-chapter" type="button">Restart this chapter</button></div>
     <div id="unlocked-chapters" class="unlocked-chapters"></div>
   </dialog>
   <dialog class="relic-dialog" id="relic-dialog" aria-labelledby="relic-dialog-title">
@@ -205,6 +205,6 @@
     <p id="restart-confirm-copy">Your stage progress, stars, and collected relics will reset. The game will return to stage 1.</p>
     <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
-  <script src="app.js?v=comfort-ui-2026-12"></script>
+  <script src="app.js?v=chapter-music-2026-12"></script>
 </body>
 </html>
