@@ -2,28 +2,30 @@
 
 ## Grade focused test build
 
-This isolated copy keeps the five-chapter trail and adds clearer teaching feedback after every attempt:
+This isolated copy keeps the five-chapter trail and strengthens the learning loop and capstone:
 
 - A successful run explains each selected instruction, shows the register and memory values it changed, reports cache hits and misses, and connects instruction order to dependencies.
 - An incorrect run waits for the map animation, then points to the first unmet instruction and explains its role.
 - Each stage awards up to three stars: clearing it, meeting its cycle target, and solving it on the first try. Hints do not reduce the score. Stage stars appear on the trail map and contribute to the chapter and overall score.
 - Completing a chapter adds its themed relic to the collection. Five chapters lead to five relics and the CPU capstone.
-- The instruction budget, estimated cycle target, fixed instruction choices, and five repair challenges keep each stage focused.
-- The final CPU capstone combines memory reads, cache behavior, ALU work, and a store.
+- Chapter finales offer a results review by category: final register values, memory/cache state, condition flags, and the chapter’s pipeline timing chart. Each review adds a chapter-specific principle recap; each stage’s pipeline result includes the visual cycle trace and an explanation of what its values and timing demonstrate. The Chapter 5 finale can review those results across all five chapters.
+- Every stage begins with a prediction challenge. Completing the predictions unlocks that stage’s instruction choices; the debrief explains missed predictions.
+- Prediction questions progress from individual instruction effects to cache timing, pipeline dependencies, branches, and a combined capstone.
+- The final CPU capstone combines cache-backed loads, independent work, arithmetic, a memory store, comparison, and a conditional branch.
 
-Open `index.html` from this folder to play this isolated version. Its saved progress uses separate browser storage from both the main game and `testrun`.
+Open `index.html` from this folder to play this isolated version. Its saved progress uses a test5-specific browser storage key, separate from the main game, `test4`, and other test folders.
 
 Twilight Trails is a five-chapter browser game about how a CPU processes instructions and data. Each chapter has five stages. Solve challenges by selecting suggested assembly instructions, run your sequence, and watch the CPU datapath respond in a misty Pacific Northwest night.
 
 ## Learning objective
 
-After completing the game, players should be able to trace a short program’s data through CPU registers, the ALU, memory, and cache, and explain how cache reuse and instruction scheduling affect execution in a pipelined CPU.
+After completing the game, players should be able to trace short instruction sequences through registers, the ALU, memory, and cache; predict data movement and arithmetic results; distinguish cache hits from misses; explain how dependencies affect pipeline timing; and predict conditional branch outcomes. They demonstrate this by answering predictions, completing CPU routes, and interpreting the traces.
 
 ## How to play
 
 1. Open `index.html` in a modern browser. No installation or build step is needed.
 2. Complete each chapter’s five stages to unlock the next, progressing through all five chapters.
-3. Read the task and choose one suggested instruction for each step. Repair stages show the faulty sequence as a read-only reference; select the corrected instructions from the choices.
+3. Answer the prediction questions before building the route. Completing the predictions unlocks the instruction choices. Repair stages show a faulty sequence as a read-only reference.
 4. Select **Run code** or press **⌘/Ctrl + Enter**. Watch instructions move through the five-stage pipeline; registers and memory update as the run proceeds. Use the timing chart to inspect or replay cycles.
 5. At each chapter’s finish, continue to the next chapter, choose an unlocked chapter, or restart the current chapter. Chapter 5 ends with a congratulations screen. Progress is saved in browser local storage.
 
@@ -36,6 +38,8 @@ After completing the game, players should be able to trace a short program’s d
 3. **Memory Speed:** cache hits and misses, repeated access, and spatial and temporal locality.
 4. **Pipeline Challenges:** instruction overlap, forwarding, branch flushes, load-use hazards, and scheduling.
 5. **CPU Capstone:** trace values through registers, memory, cache, the ALU, and a pipelined instruction sequence.
+
+The prediction challenges reinforce these game concepts directly: instruction roles and ALU results (Chapter 1); loads, stores, and addresses (Chapter 2); cache blocks, hits, misses, and reuse (Chapter 3); overlap, data dependencies, scheduling, and branch behavior (Chapter 4); and an integrated trace across those concepts (Chapter 5).
 
 ## Chapter themes
 
@@ -65,6 +69,7 @@ Each chapter also swaps two or three trail landmarks for symbols that match its 
 - No external JavaScript libraries, server, or build process.
 - The pipeline animation replays a fixed reference trace for each stage (see `traces` in `app.js`). The run debrief analyzes the selected instruction sequence separately. It models MOV, LOAD, STORE, ADD, SUB, CMP, BEQ, BNE, BGT, and NOP for teaching feedback, using the stage's sample starting state.
 - Cycle counts remain estimates based on the stage reference and instruction count. The cache debrief uses a simplified 8-byte block model. The game is an instructional model, not a complete ISA emulator.
+- The pipeline traces are teaching visualizations rather than a hardware simulator. They illustrate cache delay, load-use stalls, independent instruction scheduling, result forwarding, and branch flushing using the game’s simplified stage model.
 - The playground checks required instruction patterns for each mission and reports the corresponding simplified CPU behavior. The post-run explanation helps connect the selected instructions to the modeled register, memory, cache, and dependency effects.
 - Per-chapter stage progress and unlocked chapters are saved in browser local storage.
 - `thumbnail.png` is 800 × 450 pixels.

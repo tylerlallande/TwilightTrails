@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=comfort-ui-2026-12" />
+  <link rel="stylesheet" href="styles.css?v=chapter-review-pipeline-2026-12" />
 </head>
 <body data-chapter="1">
   <header class="topbar">
@@ -177,12 +177,13 @@
 
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK GUIDE</div><h2 id="guide-title">How to play</h2></div><button class="close-playground" id="close-guide" type="button" aria-label="Close how to play">×</button></div>
-    <ol class="guide-steps"><li><b>Follow the trail</b><span>Clear five stages to unlock each new chapter.</span></li><li><b>Try each kind of challenge</b><span>Forecast a result, trace memory and cache behavior, schedule the pipeline, and combine the ideas in the capstone.</span></li><li><b>Build a CPU route</b><span>Choose an action for each question, make any requested prediction, then run the route and watch the robot carry the result through the CPU.</span></li><li><b>Earn trail stars</b><span>Clear a stage for one star, meet its cycle target for another, and solve it on your first try for a bonus. Hints do not reduce your score.</span></li><li><b>Collect chapter relics</b><span>Finish each chapter to recover a relic. Complete the whole trail to collect all five.</span></li><li><b>Learn from the run</b><span>Use the debrief after a run to understand the CPU effects of the sequence you chose.</span></li></ol>
+    <ol class="guide-steps"><li><b>Follow the trail</b><span>Clear five stages to unlock each new chapter.</span></li><li><b>Predict, then build</b><span>Answer the stage’s prediction questions first. They unlock the instruction choices and ask you to reason about the result before running it.</span></li><li><b>Build a CPU route</b><span>Choose an action for each step, then run the route and watch the robot carry values through the CPU.</span></li><li><b>Earn trail stars</b><span>Clear a stage for one star, meet its cycle target for another, and solve it on your first try for a bonus. Hints do not reduce your score.</span></li><li><b>Collect chapter relics</b><span>Finish each chapter to recover a relic. Complete the whole trail to collect all five.</span></li><li><b>Learn from the run</b><span>Use the debrief after a run to understand the CPU effects of your sequence and review any prediction you missed.</span></li></ol>
     <div class="guide-tip"><span>♪</span><span>Ambient music and interface sounds start enabled. Use the header button to mute or turn them back on.</span></div>
   </dialog>
   <dialog class="guide-dialog" id="objective-dialog" aria-labelledby="objective-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> WHAT YOU WILL LEARN</div><h2 id="objective-title">Learning objective</h2></div><button class="close-playground" id="close-objective" type="button" aria-label="Close learning objective">×</button></div>
-    <p class="guide-objective">After completing the five chapters, players will be able to build and trace instruction sequences that move values through registers and memory, identify a cache hit after a repeated address access, and resolve a load-use hazard by scheduling independent work. Players demonstrate this by completing the chapter tasks and reading the resulting CPU traces.</p>
+    <p class="guide-objective">After completing the five chapters, players will be able to trace short instruction sequences through registers, the ALU, memory, and cache; predict the effect of data movement and arithmetic; distinguish cache hits from misses; explain how instruction dependencies affect pipeline timing; and predict whether a conditional branch is taken. Players demonstrate these skills by answering stage predictions, completing CPU routes, and interpreting the resulting traces.</p>
+    <ol class="objective-chapters"><li><b>CPU basics</b><span>Instruction roles, registers, and ALU results</span></li><li><b>Moving data</b><span>Loads, stores, addresses, and memory values</span></li><li><b>Memory speed</b><span>Cache hits and misses, reuse, and locality</span></li><li><b>Pipeline challenges</b><span>Instruction overlap, dependencies, scheduling, and branch effects</span></li><li><b>CPU capstone</b><span>Combine memory, arithmetic, comparison, and control flow</span></li></ol>
   </dialog>
   <dialog class="finish-dialog" id="finish-dialog" aria-labelledby="finish-title">
     <div class="finish-mark" aria-hidden="true">✦</div>
@@ -191,8 +192,14 @@
     <p id="finish-copy"></p>
     <div class="artifact-reward" id="artifact-reward"><span class="artifact-icon" id="artifact-icon" aria-hidden="true">✦</span><span><small>TRAIL RELIC COLLECTED</small><b id="artifact-name">Core Chip</b></span></div>
     <div class="finish-summary"><span id="finish-count">0/15</span><span><b id="finish-summary-title">Trail stars · CPU Basics</b><small id="finish-summary-topic"></small></span></div>
-    <div class="chapter-finish-actions"><button class="primary-button" id="continue-chapter" type="button">Continue to next chapter →</button><button class="secondary-button" id="view-finale-relics" type="button">View relic collection</button><button class="secondary-button" id="restart-chapter" type="button">Restart this chapter</button></div>
+    <div class="chapter-finish-actions"><button class="primary-button" id="continue-chapter" type="button">Continue to next chapter →</button><button class="secondary-button" id="review-current-chapter" type="button">Review chapter results</button><button class="secondary-button" id="review-all-chapters" type="button" hidden>Review all results</button><button class="secondary-button" id="view-finale-relics" type="button">View relic collection</button><button class="secondary-button" id="restart-chapter" type="button">Restart this chapter</button></div>
     <div id="unlocked-chapters" class="unlocked-chapters"></div>
+  </dialog>
+  <dialog class="review-dialog" id="review-dialog" aria-labelledby="review-title">
+    <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> TRAIL RECAP</div><h2 id="review-title">Chapter results</h2></div><button class="close-playground" id="close-review" type="button" aria-label="Close results review">×</button></div>
+    <p class="review-intro" id="review-intro"></p>
+    <div class="review-tabs" role="tablist" aria-label="Result categories"><button type="button" role="tab" id="review-tab-registers" aria-selected="true" data-review-category="registers">Registers</button><button type="button" role="tab" id="review-tab-memory" aria-selected="false" data-review-category="memory">Memory</button><button type="button" role="tab" id="review-tab-flags" aria-selected="false" data-review-category="flags">Flags</button><button type="button" role="tab" id="review-tab-pipeline" aria-selected="false" data-review-category="pipeline">Pipeline timing</button></div>
+    <section id="review-results" class="review-results" role="tabpanel" aria-live="polite" aria-labelledby="review-tab-registers"></section>
   </dialog>
   <dialog class="relic-dialog" id="relic-dialog" aria-labelledby="relic-dialog-title">
     <div class="guide-dialog-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> TRAIL COLLECTION</div><h2 id="relic-dialog-title">Chapter relics</h2></div><button class="close-playground" id="close-relics" type="button" aria-label="Close relic collection">×</button></div>
@@ -205,6 +212,6 @@
     <p id="restart-confirm-copy">Your stage progress, stars, and collected relics will reset. The game will return to stage 1.</p>
     <div class="restart-confirm-actions"><button id="restart-cancel" class="secondary-button" type="button">Keep playing</button><button id="restart-confirm-button" class="primary-button" type="button">Restart game</button></div>
   </dialog>
-  <script src="app.js?v=chapter-music-2026-12"></script>
+  <script src="app.js?v=chapter-review-pipeline-2026-12"></script>
 </body>
 </html>

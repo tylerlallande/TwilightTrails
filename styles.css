@@ -134,6 +134,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .checkpoint-choice{min-width:0;max-width:100%;padding:7px 10px;background:#122630;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:12px;white-space:normal;overflow-wrap:anywhere}
 .checkpoint-choice:hover{border-color:var(--ridge);background:#1d2b3e}
 .checkpoint-choice.chosen{border-color:var(--ridge);background:#b3a5e025;color:#e4dcff;box-shadow:inset 0 0 0 1px var(--ridge)}
+.prediction-unlock-note{margin:12px 0 18px;padding:14px 16px;background:#132b35;border:1px dashed #74dcc080;border-radius:10px;color:#c4d3d8;font-size:14px;line-height:1.5}
 .sequence-puzzle{margin:8px 0 18px;padding:12px 14px;background:#122b32;border:1px solid #74dcc080;border-radius:12px}
 .sequence-puzzle-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;margin-bottom:9px}
 .sequence-puzzle-head b{color:var(--mint);font:500 11px var(--mono);letter-spacing:.08em}
@@ -273,6 +274,11 @@ dialog h2{margin-bottom:14px;font:600 30px var(--display)}
 .guide-steps b,.guide-steps span{display:block}
 .guide-steps span,.guide-objective,.guide-tip,dialog>p{color:#c4d3d8;font-size:15px;line-height:1.65}
 .guide-objective{padding-top:16px;border-top:1px solid var(--line)}
+.objective-chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.objective-chapters li{padding:10px 12px;background:#10232e;border:1px solid var(--line);border-radius:9px}
+.objective-chapters b,.objective-chapters span{display:block}
+.objective-chapters b{color:var(--mint);font-size:13px}
+.objective-chapters span{margin-top:4px;color:#c4d3d8;font-size:12px;line-height:1.45}
 .guide-tip{display:flex;gap:10px;margin-top:16px}
 .finish-dialog{text-align:center}
 .finish-mark{color:var(--lantern);font-size:40px}
@@ -293,6 +299,35 @@ dialog h2{margin-bottom:14px;font:600 30px var(--display)}
 .secondary-button:hover{border-color:var(--ridge);background:var(--raised)}
 .finish-dialog{width:min(660px,calc(100vw - 32px));max-height:min(88vh,780px);overflow:auto}
 .relic-dialog{width:min(620px,calc(100vw - 32px));max-height:min(88vh,780px);overflow:auto}
+.review-dialog{width:min(820px,calc(100vw - 32px));max-height:min(88vh,820px);overflow:auto}
+.review-intro{margin:0 0 16px;color:#c4d3d8;font-size:14px;line-height:1.55}
+.review-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.review-tabs button{padding:9px 13px;background:#0d1d27;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:13px}
+.review-tabs button[aria-selected="true"]{border-color:var(--mint);background:#74dcc01a;color:var(--mint)}
+.review-results{display:grid;gap:10px;max-height:58vh;overflow:auto;padding-right:4px}
+.review-chapter{display:grid;gap:8px}
+.review-chapter h3{margin:12px 0 2px;color:var(--lantern);font:600 19px var(--display)}
+.review-principle{padding:12px 14px;background:#132b35;border:1px solid #74dcc080;border-radius:10px;text-align:left}
+.review-principle b{color:var(--mint);font:500 10px var(--mono);letter-spacing:.09em}
+.review-principle p{margin:6px 0 0;color:#d2e1e5;font-size:13px;line-height:1.55}
+.review-stage{background:#0d1d27;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.review-stage summary{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;color:var(--text);font-size:14px;list-style-position:inside}
+.review-stage summary::marker{color:var(--mint)}
+.review-stage summary small{color:var(--muted);font:500 10px var(--mono);letter-spacing:.05em}
+.review-stage-body{padding:0 14px 13px;color:#c4d3d8;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.review-stage-body code{color:#ffe2a8;font:500 12px var(--mono)}
+.review-timing-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.review-timing{width:100%;min-width:500px;border-collapse:collapse;font:11px var(--mono)}
+.review-timing th,.review-timing td{height:auto;padding:6px 7px;border:1px solid #253c4a;text-align:center;vertical-align:middle}
+.review-timing thead th{position:sticky;top:0;background:#10232e;color:var(--muted)}
+.review-timing th:first-child{min-width:180px;text-align:left}
+.review-timing tbody th{background:#0b1b27;font-weight:400}
+.review-timing tbody th small{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:9px}
+.review-timing td span{display:inline-block;min-width:20px;padding:2px 3px;border-radius:4px;color:var(--mint);white-space:nowrap}
+.review-timing td span.bad{background:#f394811b;color:#ff9b86}
+.review-timing td span.bubble,.review-timing td span.wait{background:#b3a5e020;color:#d8cbff}
+.review-pipeline-explanation{margin:10px 0 0;padding:10px 12px;background:#132b35;border-left:3px solid var(--mint);border-radius:0 8px 8px 0;color:#d2e1e5;font-size:13px;line-height:1.6}
+.review-empty{margin:4px 0;color:var(--muted);font-size:13px}
 .relic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 .relic-card{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:5px 11px;padding:13px;background:#0d1d27;border:1px solid var(--line);border-radius:13px}
 .relic-card.collected{border-color:#f4c46b80;background:#f4c46b0d}
@@ -313,7 +348,7 @@ dialog h2{margin-bottom:14px;font:600 30px var(--display)}
 .chapter-choice{min-width:0;padding:13px 14px;background:#0d1d27;border:1px solid var(--line);border-radius:12px;color:var(--text);text-align:left;cursor:pointer}
 .chapter-choice:hover,.chapter-choice.current{border-color:var(--mint);background:#142b32}
 .chapter-choice small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
-@media(max-width:540px){.unlocked-chapters>div{grid-template-columns:1fr}.chapter-finish-actions{flex-direction:column}.chapter-finish-actions button{width:100%}.relic-grid{grid-template-columns:1fr}}
+@media(max-width:540px){.unlocked-chapters>div{grid-template-columns:1fr}.chapter-finish-actions{flex-direction:column}.chapter-finish-actions button{width:100%}.relic-grid{grid-template-columns:1fr}.review-dialog{padding:22px}.review-results{max-height:54vh}.review-tabs button{flex:1 1 calc(50% - 7px)}}
 
 /* ---------- chapter themes (all twilight): 1 spring, 2 summer, 3 autumn, 4 winter, 5 summit night ---------- */
 body[data-chapter="1"]{--sky1:#141a3a;--sky2:#3a3f68;--sky3:#b77f8e;--mount:#3b4568;--hill:#29445a;--land1:#2c5a4c;--land2:#102c2a;--pine-far:#24504a;--pine-near:#0c2524;--road:#5d7566;--aur1:#8ee6c4;--aur2:#f1a9c4;--panel:#152234;--line:#324862;--ridge:#f1b3c9}
