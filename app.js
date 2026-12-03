@@ -1,8 +1,8 @@
 let levels = [
-  {name:'The first cycle',short:'The first cycle',region:'THE CONTROL ROOM',title:'Wake the processor.',subtitle:'Every instruction takes a path.',objective:'Move a value into a register and watch one instruction travel through the CPU.',skill:'Instruction cycle',difficulty:'GENTLE',goal:'Write one instruction that stores a value.',brief:'A message for the CPU',description:'The processor is waiting. Write an instruction that places a value in a register. Run it to see the control unit fetch, decode, and execute your instruction.',hint:'Example: MOV R3, 2 puts 2 into R3. Match the register and value in your task.',briefHint:'Registers are named storage spots inside the CPU. Which one does the goal ask you to change?',code:'// Put the value 1 in register R1\nMOV R1, 1',check:s=>/\bmov\s+r1\s*,\s*1\b/.test(s),feedback:'Fetched from instruction memory → decoded as MOV → executed. R1 now holds 1.',stages:['FETCH','DECODE','EXECUTE'],readout:'R1 ← 1'},
-  {name:'The silver register',short:'The silver register',region:'THE ALU CHAMBER',title:'Let the ALU add.',subtitle:'Registers hold the values. The ALU does the work.',objective:'Give the ALU a value from a register, combine it with another register value, and save the result.',skill:'Registers + ALU',difficulty:'WANDERING',goal:'Use registers and the ALU to calculate a result.',brief:'Two values, one answer',description:'The ALU works with values supplied by registers. Prepare a value, then use the ALU to combine register inputs and save the result somewhere new.',hint:'Example: MOV R1, 3 followed by ADD R2, R1, R1 adds a prepared value to itself. Adapt the value and destination to your goal.',briefHint:'Check that the arithmetic instruction reads the register you prepared and writes to the requested result register.',code:'// Load a value, then add it to itself\nMOV R1, 4\nADD R2, R1, R1',check:s=>{const mov=s.search(/\bmov\s+r1\s*,\s*4\b/),add=s.search(/\badd\s+r2\s*,\s*r1\s*,\s*r1\b/);return mov>=0&&add>mov},feedback:'The ALU read both inputs from R1, added 4 + 4, and wrote 8 back to R2.',stages:['FETCH','DECODE','EXECUTE','WRITEBACK'],readout:'R1 ← 4   ·   R2 ← 8'},
+  {name:'The first cycle',short:'The first cycle',region:'THE CONTROL ROOM',title:'Wake the processor.',subtitle:'Every instruction takes a path.',objective:'Use MOV to put the value 1 into register R1.',skill:'Instruction cycle',difficulty:'GENTLE',goal:'Put 1 in R1 using MOV.',brief:'A message for the CPU',description:'The processor is waiting. Write an instruction that places a value in a register. Run it to see the control unit fetch, decode, and execute your instruction.',hint:'Example: MOV R3, 2 puts 2 into R3. Match the register and value in your task.',briefHint:'Registers are named storage spots inside the CPU. Which one does the goal ask you to change?',code:'// Put the value 1 in register R1\nMOV R1, 1',check:s=>/\bmov\s+r1\s*,\s*1\b/.test(s),feedback:'Fetched from instruction memory → decoded as MOV → executed. R1 now holds 1.',stages:['FETCH','DECODE','EXECUTE'],readout:'R1 ← 1'},
+  {name:'The silver register',short:'The silver register',region:'THE ALU CHAMBER',title:'Let the ALU add.',subtitle:'Registers hold the values. The ALU does the work.',objective:'Put 4 in R1, then add R1 to itself to produce 8 in R2.',skill:'Registers + ALU',difficulty:'WANDERING',goal:'Produce 8 in R2 by adding R1 to itself after putting 4 in R1.',brief:'Two values, one answer',description:'The ALU works with values supplied by registers. Prepare a value, then use the ALU to combine register inputs and save the result somewhere new.',hint:'Example: MOV R1, 3 followed by ADD R2, R1, R1 adds a prepared value to itself. Adapt the value and destination to your goal.',briefHint:'Check that the arithmetic instruction reads the register you prepared and writes to the requested result register.',code:'// Load a value, then add it to itself\nMOV R1, 4\nADD R2, R1, R1',check:s=>{const mov=s.search(/\bmov\s+r1\s*,\s*4\b/),add=s.search(/\badd\s+r2\s*,\s*r1\s*,\s*r1\b/);return mov>=0&&add>mov},feedback:'The ALU read both inputs from R1, added 4 + 4, and wrote 8 back to R2.',stages:['FETCH','DECODE','EXECUTE','WRITEBACK'],readout:'R1 ← 4   ·   R2 ← 8'},
   {name:'The memory store',short:'Save for later',region:'THE MEMORY STORE',title:'Save a value, bring it back.',subtitle:'Registers are quick. Memory keeps data for later.',objective:'Put a value in a register, save it to memory, then load it back into another register.',skill:'Memory read + write',difficulty:'TWISTING',goal:'Store a value, then load it from memory.',brief:'A note for the journey',description:'Registers are small storage spaces inside the CPU. Main memory can hold data between operations. Move a value from a register into memory, then retrieve it into a different register.',hint:'Example: MOV R3, 2; STORE R3, [0x20]; LOAD R4, [0x20] saves a value and reads it back. Use your task’s value and address.',briefHint:'The read should use the same address as the write. Which address and destination register does your task name?',code:'// Save a value to memory, then load it back\nMOV R1, 7\nSTORE R1, [0x10]\nLOAD R2, [0x10]',check:s=>{const mov=s.search(/\bmov\s+r1\s*,\s*7\b/),store=s.search(/\bstore\s+r1\s*,\s*\[0x10\]/),load=s.search(/\bload\s+r2\s*,\s*\[0x10\]/);return mov>=0&&store>mov&&load>store},feedback:'R1 was written to memory at 0x10, then read back into R2. The data survived the trip outside the CPU registers.',stages:['FETCH','DECODE','MEMORY','WRITEBACK'],readout:'MEM[0x10] → R2'},
-  {name:'Memory in the mist',short:'Cache the trail',region:'THE CACHE FOREST',title:'Find the cached path.',subtitle:'Nearby memory can save a long trip.',objective:'Read from one memory location twice and observe how the cache changes the second access.',skill:'Cache hit + miss',difficulty:'WANDERING',goal:'Compare two reads from the same memory location.',brief:'A faster way to remember',description:'The cache keeps recently used memory nearby. Read a location, then access it again and compare the two trips.',hint:'Example: read [0x20], access [0x30], then read [0x20] again. Watch how reusing an address changes the later access.',briefHint:'Use the same location for both reads, with another memory access between them.',code:'// First access: miss, fetch block from memory\nLOAD R1, [0x10]\n// Second access: hit in the cache\nLOAD R1, [0x10]',check:s=>(s.match(/\bload\s+r1\s*,\s*\[0x10\]/g)||[]).length>=2,feedback:'First load: cache miss, block fetched from main memory. Second load: cache hit, value returned faster.',stages:['FETCH','DECODE','MEMORY','WRITEBACK'],readout:'0x10 · MISS → HIT'},
+  {name:'Memory in the mist',short:'Cache the trail',region:'THE CACHE FOREST',title:'Find the cached path.',subtitle:'Nearby memory can save a long trip.',objective:'Read address 0x10 into R1 twice and compare the cache results.',skill:'Cache hit + miss',difficulty:'WANDERING',goal:'Read 0x10 into R1 twice: first a miss, then a hit.',brief:'A faster way to remember',description:'The cache keeps recently used memory nearby. Read a location, then access it again and compare the two trips.',hint:'Example: read [0x20], access [0x30], then read [0x20] again. Watch how reusing an address changes the later access.',briefHint:'Use the same location for both reads, with another memory access between them.',code:'// First access: miss, fetch block from memory\nLOAD R1, [0x10]\n// Second access: hit in the cache\nLOAD R1, [0x10]',check:s=>(s.match(/\bload\s+r1\s*,\s*\[0x10\]/g)||[]).length>=2,feedback:'First load: cache miss, block fetched from main memory. Second load: cache hit, value returned faster.',stages:['FETCH','DECODE','MEMORY','WRITEBACK'],readout:'0x10 · MISS → HIT'},
   {name:'A fork in the code',short:'Choose a branch',region:'THE BRANCHING RIDGE',title:'Choose the branch.',subtitle:'A decision can change the next instructions.',objective:'Set up a comparison so the processor chooses the cabin path when the values match.',skill:'Compare + branch',difficulty:'WILDER',goal:'Compare values and take a conditional branch.',brief:'Two paths at twilight',description:'The processor can compare register values and use the result to choose what happens next. Make the values match, then direct execution toward the cabin.',hint:'Example: compare two equal registers, then use BEQ to take a path. What comparison and branch match your goal?',briefHint:'Set both values before comparing them; place the branch after the comparison.',code:'// Set equal values and compare them\nMOV R1, 5\nMOV R2, 5\nCMP R1, R2\nBEQ cabin',check:s=>{const r1=s.search(/\bmov\s+r1\s*,\s*5\b/),r2=s.search(/\bmov\s+r2\s*,\s*5\b/),cmp=s.search(/\bcmp\s+r1\s*,\s*r2\b/),branch=s.search(/\bbeq\s+cabin\b/);return r1>=0&&r2>r1&&cmp>r2&&branch>cmp},feedback:'CMP sets the equal flag. BEQ is taken; the processor redirects fetch and flushes instructions from the wrong path.',stages:['FETCH','DECODE','EXECUTE','FLUSH'],readout:'Z = 1   ·   BEQ TAKEN'},
   {name:'A value on the way',short:'Pipeline timing',region:'THE PIPELINE PASS',title:'Keep the pipeline moving.',subtitle:'Dependencies can make an instruction wait.',objective:'Write a short sequence that uses freshly loaded data safely before storing the result.',skill:'Pipeline + RAW hazard',difficulty:'UNTAMED',goal:'Avoid a data hazard in the pipeline.',brief:'A value still on its way',description:'A later instruction needs data that an earlier instruction is still fetching. Arrange your sequence so the data is ready before it is used, then store the result.',hint:'Example: LOAD R4, [0x20], independent work, then ADD R5, R4, R6. Keep useful work between a load and its dependent use.',briefHint:'Find an instruction that can run while the load finishes. The dependent operation must still come afterward.',code:'// LOAD produces R1; the next ADD needs it\nLOAD R1, [0x10]\nNOP\nADD R2, R1, R3\nSTORE R2, [0x14]',check:s=>{const load=s.indexOf('load r1, [0x10]'),nop=s.indexOf('nop'),add=s.indexOf('add r2, r1, r3'),store=s.indexOf('store r2, [0x14]');return load>=0&&nop>load&&add>nop&&store>add},feedback:'The NOP creates one bubble. LOAD writes R1 before ADD reads it, resolving the RAW dependency.',stages:['FETCH','DECODE','STALL','EXECUTE','WRITEBACK'],readout:'RAW: R1   ·   1 BUBBLE'},
 ];
@@ -11,11 +11,11 @@ let levels = [
 // pipeline chapters. The original load-use lesson becomes Pipeline stage 1.
 const pipelineFoundation = levels.pop();
 const chapterInfo = [
-  {title:'CPU Basics',topic:'CPU components and the fetch-decode-execute cycle'},
-  {title:'Moving Data',topic:'Registers, loads, stores, and memory addresses'},
-  {title:'Memory Speed',topic:'Cache hits, misses, and locality'},
-  {title:'Pipeline Challenges',topic:'Instruction overlap, hazards, forwarding, and branch flushes'},
-  {title:'CPU Capstone',topic:'Trace a program through the CPU and memory'}
+  {title:'CPU Basics',topic:'CPU components and the fetch-decode-execute cycle',story:'Restore the cabin signal console by routing instructions through the right CPU components.',reward:'Signal restored: the console shows how the instruction moved through the processor.',artifact:{icon:'◈',name:'Processor Core'}},
+  {title:'Moving Data',topic:'Registers, loads, stores, and memory addresses',story:'Carry a distress message from a CPU register to the cabin’s memory, then retrieve the right value.',reward:'Message delivered: the value reached its memory address and returned to the CPU.',artifact:{icon:'◇',name:'Memory Crystal'}},
+  {title:'Memory Speed',topic:'Cache hits, misses, and locality',story:'Find a shortcut through Cache Forest by reusing nearby data on the ranger’s map.',reward:'Shortcut marked: the cache keeps reused data closer to the processor.',artifact:{icon:'✦',name:'Cache Shard'}},
+  {title:'Pipeline Challenges',topic:'Instruction overlap, hazards, forwarding, and branch flushes',story:'Guide the supply convoy over Pipeline Pass by keeping independent work moving and handling dependencies.',reward:'Convoy through: the instruction sequence shows how the pipeline keeps useful work moving.',artifact:{icon:'⚙',name:'Pipeline Gear'}},
+  {title:'CPU Capstone',topic:'Trace a program through the CPU and memory',story:'Rebuild the emergency beacon by loading readings, combining them, and storing the final signal.',reward:'Beacon online: the full data path delivered its result to memory.',artifact:{icon:'✧',name:'Trail Beacon'} }
 ];
 const makeLesson = fields => ({region:'THE NIGHT TRAIL',difficulty:'WANDERING',stages:['FETCH','DECODE','EXECUTE','MEMORY','WRITEBACK'],...fields});
 const chapterTwoLevels = [
@@ -28,7 +28,7 @@ const chapterTwoLevels = [
 const chapterThreeLevels = [
  makeLesson({name:'Independent work',short:'Keep work moving',region:'THE PIPELINE PASS',title:'Overlap independent work.',subtitle:'A pipeline works on several instructions at once.',objective:'Load 2 and 3 into registers, then add them into R3.',skill:'Pipeline overlap',goal:'Keep independent instructions flowing.',brief:'Three instructions in motion',description:'A CPU core moves each instruction through fetch, decode, execute, memory, and writeback. The pipeline overlaps different instructions across those stages. Prepare two values, then add them.',hint:'Example: prepare R4 and R5 independently, then add them into R6. Independent setup work can overlap.',briefHint:'Before adding, make sure each input register has its value.',code:'MOV R1, 2\nMOV R2, 3\nADD R3, R1, R2',check:s=>{const a=s.search(/\bmov\s+r1\s*,\s*2\b/),b=s.search(/\bmov\s+r2\s*,\s*3\b/),c=s.search(/\badd\s+r3\s*,\s*r1\s*,\s*r2\b/);return a>=0&&b>a&&c>b},feedback:'The instructions overlap across fetch, decode, execute, memory, and writeback. R3 receives 5.',readout:'R3 ← 5'}),
  makeLesson({name:'Forward the result',short:'Forward a value',region:'THE PIPELINE PASS',title:'Pass data straight ahead.',subtitle:'Forwarding supplies a result before writeback.',objective:'Create 4 in R1, then use it immediately in an ADD to produce 8 in R2.',skill:'Data forwarding',goal:'Use a fresh result without waiting for writeback.',brief:'A shortcut between stages',description:'The pipeline can forward a result directly to the next instruction. That avoids waiting until the value is written back to the register file.',hint:'Example: MOV R3, 6 then ADD R4, R3, R3. The pipeline can forward a fresh result to the next instruction.',briefHint:'Forwarding can send a result straight to the next operation before register writeback.',code:'MOV R1, 4\nADD R2, R1, R1',check:s=>{const a=s.search(/\bmov\s+r1\s*,\s*4\b/),b=s.search(/\badd\s+r2\s*,\s*r1\s*,\s*r1\b/);return a>=0&&b>a},feedback:'Forwarding sent the new R1 value directly to the ALU, so ADD did not need to wait for writeback.',readout:'FORWARD · R2 ← 8'}),
- makeLesson({name:'Clear the wrong path',short:'Flush a branch',region:'THE BRANCHING RIDGE',title:'Redirect after a branch.',subtitle:'A taken branch discards work from the wrong path.',objective:'Set equal values, compare them, then branch to cabin.',skill:'Branch flush',goal:'Make the CPU take the cabin branch.',brief:'The trail splits',description:'When BEQ is taken, instructions fetched from the old path must be flushed while the CPU redirects to the target.',hint:'Example: compare two different values, then use BNE for a path taken when they differ. Choose the condition your goal describes.',briefHint:'The branch checks the flags from the most recent comparison, so keep those instructions in order.',code:'MOV R1, 5\nMOV R2, 5\nCMP R1, R2\nBEQ cabin',check:s=>{const a=s.search(/\bmov\s+r1\s*,\s*5\b/),b=s.search(/\bmov\s+r2\s*,\s*5\b/),c=s.search(/\bcmp\s+r1\s*,\s*r2\b/),d=s.search(/\bbeq\s+cabin\b/);return a>=0&&b>a&&c>b&&d>c},feedback:'The equal flag was set, BEQ redirected fetch, and wrong-path instructions were flushed.',stages:['FETCH','DECODE','EXECUTE','FLUSH'],readout:'BEQ TAKEN · FLUSH'}),
+ makeLesson({name:'Clear the wrong path',short:'Flush a branch',region:'THE BRANCHING RIDGE',title:'Redirect after a branch.',subtitle:'A taken branch discards work from the wrong path.',objective:'Set equal values, compare them, then branch to cabin.',skill:'Branch flush',goal:'Make the CPU take the cabin branch.',brief:'The trail splits',description:'A conditional branch changes the instruction path. The processor must discard work fetched from the path it did not take.',hint:'Example: compare two different values, then use BNE for a path taken when they differ. Choose the condition your goal describes.',briefHint:'The branch checks the flags from the most recent comparison, so keep those instructions in order.',code:'MOV R1, 5\nMOV R2, 5\nCMP R1, R2\nBEQ cabin',check:s=>{const a=s.search(/\bmov\s+r1\s*,\s*5\b/),b=s.search(/\bmov\s+r2\s*,\s*5\b/),c=s.search(/\bcmp\s+r1\s*,\s*r2\b/),d=s.search(/\bbeq\s+cabin\b/);return a>=0&&b>a&&c>b&&d>c},feedback:'The equal flag was set, BEQ redirected fetch, and wrong-path instructions were flushed.',stages:['FETCH','DECODE','EXECUTE','FLUSH'],readout:'BEQ TAKEN · FLUSH'}),
  makeLesson({name:'Avoid the long wait',short:'Schedule around a load',region:'THE PIPELINE PASS',title:'Fill the load delay.',subtitle:'Independent work can keep the pipeline busy.',objective:'Load R1 from 0x20, prepare 1 in R5, then add into R6.',skill:'Hazard scheduling',goal:'Schedule independent work before the dependent ADD.',brief:'Use the waiting time',description:'A load brings data from the memory hierarchy into a CPU register. If the next instruction needs that value too soon, the pipeline waits. Schedule independent work between them so the core can keep moving.',hint:'Example: LOAD R1, [0x20], MOV R5, 1, then ADD R6, R1, R5.',briefHint:'The MOV must set R5 after the load and before the ADD that uses R1 and R5.',code:'LOAD R1, [0x20]\nMOV R5, 1\nADD R6, R1, R5',check:s=>{const a=s.search(/\bload\s+r1\s*,\s*\[0x20\]/),b=s.search(/\bmov\s+r5\s*,\s*1\b/),c=s.search(/\badd\s+r6\s*,\s*r1\s*,\s*r5\b/);return a>=0&&b>a&&c>b},feedback:'MOV R5, 1 is independent of the load, giving it time to reach R1 before ADD writes the sum to R6.',readout:'LOAD R1 · MOV R5 · ADD R6'})
 ];
 const stagesPerChapter=5;
@@ -36,7 +36,7 @@ const chapterStart=chapter=>chapter*stagesPerChapter;
 const chapterOfLevel=index=>Math.floor(index/stagesPerChapter);
 
 const $ = id => document.getElementById(id);
-const storeKey = 'twilight-trails-cpu-progress-v2';
+const storeKey = 'twilight-trails-test2-progress-v1';
 let progress = loadProgress();
 let currentChapter = Math.min(progress.currentChapter,progress.unlockedChapters-1);
 let currentLevel = chapterStart(currentChapter)+Math.min(progress.completedByChapter[currentChapter],stagesPerChapter-1);
@@ -45,7 +45,7 @@ let instructionChoices = [
   [{prompt:'Choose how to prepare a register value.',answer:'MOV R1, 4',options:['MOV R2, 4','MOV R1, 2','LOAD R1, [0x10]']},{prompt:'Choose how the ALU combines register values.',answer:'ADD R2, R1, R1',options:['ADD R1, R2, R2','SUB R2, R1, R1','ADD R2, R1, R2']}],
   [{prompt:'Choose a value to put in a register.',answer:'MOV R1, 7',options:['MOV R1, 9','MOV R2, 7','LOAD R1, [0x10]']},{prompt:'Choose where to save that register value.',answer:'STORE R1, [0x10]',options:['STORE R1, [0x20]','STORE R2, [0x10]','LOAD R1, [0x10]']},{prompt:'Choose how to retrieve the value into another register.',answer:'LOAD R2, [0x10]',options:['LOAD R2, [0x20]','LOAD R1, [0x10]','STORE R2, [0x10]']}],
   [{prompt:'Choose the first memory access.',answer:'LOAD R1, [0x10]',options:['LOAD R1, [0x20]','LOAD R2, [0x10]','STORE R1, [0x10]']},{prompt:'Choose the second memory access.',answer:'LOAD R1, [0x10]',options:['LOAD R1, [0x20]','LOAD R2, [0x10]','STORE R1, [0x10]']}],
-  [{prompt:'Choose the first value.',answer:'MOV R1, 5',options:['MOV R1, 3','MOV R2, 5','LOAD R1, [0x10]']},{prompt:'Choose the second value.',answer:'MOV R2, 5',options:['MOV R2, 8','MOV R1, 5','LOAD R2, [0x10]']},{prompt:'Choose how to compare the values.',answer:'CMP R1, R2',options:['ADD R1, R2, R1','CMP R2, R1','SUB R1, R2, R1']},{prompt:'Choose the path to take when they match.',answer:'BEQ cabin',options:['BNE cabin','BGT cabin','JMP cabin']}],
+  [{prompt:'Choose the first value.',answer:'MOV R1, 5',options:['MOV R1, 3','MOV R2, 5','LOAD R1, [0x10]']},{prompt:'Choose the second value.',answer:'MOV R2, 5',options:['MOV R2, 8','MOV R1, 5','LOAD R2, [0x10]']},{prompt:'Choose how to compare the values.',answer:'CMP R1, R2',options:['ADD R1, R2, R1','CMP R1, R1','SUB R1, R2, R1']},{prompt:'Choose the path to take when they match.',answer:'BEQ cabin',options:['BNE cabin','BGT cabin','JMP cabin']}],
   [{prompt:'Choose the memory instruction that produces the needed value.',answer:'LOAD R1, [0x10]',options:['LOAD R3, [0x10]','LOAD R1, [0x14]','STORE R1, [0x10]']},{prompt:'The next step needs that value. How can you make it wait?',answer:'NOP',options:['ADD R2, R1, R3','MOV R1, 0','STORE R1, [0x10]']},{prompt:'Choose the instruction that uses the loaded value.',answer:'ADD R2, R1, R3',options:['ADD R3, R2, R1','ADD R2, R3, R3','SUB R2, R1, R3']},{prompt:'Choose where to store the result.',answer:'STORE R2, [0x14]',options:['STORE R1, [0x10]','STORE R2, [0x10]','LOAD R2, [0x14]']}]
 ];
 const foundationChoices=instructionChoices;
@@ -68,40 +68,13 @@ const capstoneLevels = [
  makeLesson({name:'Save and retrieve',short:'Round-trip a value',region:'THE CPU TRAILHEAD',title:'Send data through memory.',subtitle:'A store writes a word; a load reads it back.',objective:'Store 7 at 0x10, then load it into R2.',skill:'Load + store',goal:'Retrieve the value you stored.',brief:'A complete memory trip',description:'Follow one value from a register to RAM and back. The store and load must use the same address.',hint:'Example: MOV R3, 4; STORE R3, [0x20]; LOAD R4, [0x20]. Adapt the value, address, and destination.',briefHint:'Create the value first, store it, then load that same address into another register.',code:'MOV R1, 7\nSTORE R1, [0x10]\nLOAD R2, [0x10]',check:s=>{const a=s.search(/\bmov\s+r1\s*,\s*7\b/),b=s.search(/\bstore\s+r1\s*,\s*\[0x10\]/),c=s.search(/\bload\s+r2\s*,\s*\[0x10\]/);return a>=0&&b>a&&c>b},feedback:'The store placed 7 at 0x10, and the load returned that word to R2.',stages:['FETCH','DECODE','MEMORY','WRITEBACK'],readout:'MEM[0x10] → R2 = 7'}),
  makeLesson({name:'Follow the cached path',short:'Revisit a word',region:'THE CPU TRAILHEAD',title:'Reuse a memory block.',subtitle:'A repeated address can turn a miss into a hit.',objective:'Read 0x10, access 0x20, then read 0x10 again.',skill:'Cache reuse',goal:'Identify the reused access.',brief:'Read, detour, return',description:'The first read can bring a block into cache. After a different access, return to the first address and observe reuse.',hint:'Example: load [0x20], load [0x30], then revisit [0x20].',briefHint:'Use one address for the first and last loads, with a different address between them.',code:'LOAD R1, [0x10]\nLOAD R2, [0x20]\nLOAD R1, [0x10]',check:s=>{const a=s.indexOf('load r1, [0x10]'),b=s.indexOf('load r2, [0x20]'),c=s.lastIndexOf('load r1, [0x10]');return a>=0&&b>a&&c>b},feedback:'The first 0x10 access misses; the last can hit because its block is still cached.',stages:['FETCH','DECODE','MEMORY','WRITEBACK'],readout:'0x10 · MISS → HIT'}),
  makeLesson({name:'Schedule the load',short:'Avoid a load stall',region:'THE CPU TRAILHEAD',title:'Keep the pipeline moving.',subtitle:'Independent work can run while a load finishes.',objective:'Load R1, prepare R3 independently, then add R1 and R3 into R2.',skill:'Load-use scheduling',goal:'Place independent work before the dependent ADD.',brief:'Use the waiting time',description:'A load may not produce its value in time for the next instruction. An independent MOV gives the load time to advance before ADD reads R1.',hint:'Example: LOAD R4, [0x20], MOV R6, 1, then ADD R5, R4, R6.',briefHint:'Keep the load first, put independent work in the middle, and use the loaded value afterward.',code:'LOAD R1, [0x10]\nMOV R3, 2\nADD R2, R1, R3',check:s=>{const a=s.search(/\bload\s+r1\s*,\s*\[0x10\]/),b=s.search(/\bmov\s+r3\s*,\s*2\b/),c=s.search(/\badd\s+r2\s*,\s*r1\s*,\s*r3\b/);return a>=0&&b>a&&c>b},feedback:'The MOV is independent of LOAD, so it fills the delay. Forwarding supplies the loaded value to ADD.',readout:'LOAD · MOV · ADD'}),
- makeLesson({name:'Complete the route',short:'Trace the full program',region:'THE CPU TRAILHEAD',title:'Finish the CPU route.',subtitle:'Combine registers, memory, and pipeline scheduling.',objective:'Load 4 and 6 from neighboring addresses, add them, and store 10 at 0x18.',skill:'CPU datapath capstone',goal:'Store the sum 10 at 0x18.',brief:'Two values, one result',description:'Load two neighboring values into registers, add them in the ALU, then store the sum at a third address.',hint:'Example: LOAD R1, [0x10]; LOAD R2, [0x14]; ADD R3, R1, R2; STORE R3, [0x18].',briefHint:'Use two source registers, a separate destination for ADD, and the same result register for STORE.',code:'LOAD R1, [0x10]\nLOAD R2, [0x14]\nADD R3, R1, R2\nSTORE R3, [0x18]',check:s=>{const a=s.search(/\bload\s+r1\s*,\s*\[0x10\]/),b=s.search(/\bload\s+r2\s*,\s*\[0x14\]/),c=s.search(/\badd\s+r3\s*,\s*r1\s*,\s*r2\b/),d=s.search(/\bstore\s+r3\s*,\s*\[0x18\]/);return a>=0&&b>a&&c>b&&d>c},feedback:'The loads put 4 and 6 in R1 and R2. The ALU adds them into R3, and STORE writes 10 to 0x18.',stages:['FETCH','DECODE','EXECUTE','MEMORY','WRITEBACK'],readout:'MEM[0x18] = 10'})
+ makeLesson({name:'Complete the route',short:'Trace the full program',region:'THE CPU TRAILHEAD',title:'Finish the CPU route.',subtitle:'Combine registers, memory, the ALU, and pipeline scheduling.',objective:'Load 4 from 0x10 and 6 from 0x14, add them, and store 10 at 0x18.',skill:'CPU datapath capstone',goal:'Store the sum 10 at 0x18.',brief:'Two values, one result',description:'Load two neighboring values into separate registers, add them in the ALU, then store the sum at a third address.',hint:'Example: LOAD R1, [0x10]; LOAD R2, [0x14]; ADD R3, R1, R2; STORE R3, [0x18]. ',briefHint:'Load both values into separate registers, add them into R3, then store R3 at 0x18.',code:'LOAD R1, [0x10]\nLOAD R2, [0x14]\nADD R3, R1, R2\nSTORE R3, [0x18]',check:s=>{const a=s.search(/\bload\s+r1\s*,\s*\[0x10\]/),b=s.search(/\bload\s+r2\s*,\s*\[0x14\]/),c=s.search(/\badd\s+r3\s*,\s*r1\s*,\s*r2\b/),d=s.search(/\bstore\s+r3\s*,\s*\[0x18\]/);return a>=0&&b>a&&c>b&&d>c},feedback:'The loads put 4 and 6 in R1 and R2. The ALU adds them into R3, and STORE writes 10 to 0x18.',stages:['FETCH','DECODE','EXECUTE','MEMORY','WRITEBACK'],readout:'MEM[0x18] = 10'})
 ];
 levels=[...levels,...chapterTwoLevels,...chapterThreeMemoryLevels,pipelineFoundation,...chapterThreeLevels,...capstoneLevels];
-const strongerHints=[
- 'Use MOV: the first operand is the destination register, and the second is the value. Take both from the goal.',
- 'Plan two lines: move the requested value into R1, then add R1 to itself and put the result in R2.',
- 'Use three steps: create the value, store that register at the named address, then load that address into a different register.',
- 'Read the target location, access a different one, then read the target again. Keep the two target reads identical.',
- 'Set both registers to the same value, compare them, and branch to the cabin when the comparison is equal.',
- 'Choose LOAD. Its destination should be R1 and its memory address should match the requested location.',
- 'MOV R3, 6; STORE R3, [0x24]; LOAD R4, [0x24].',
- 'LOAD R1, [0x10], then LOAD R2, [0x14] and LOAD R3, [0x10] again.',
- 'Read the first address, read a different address, then read the first address again.',
- 'MOV the requested new value into R1, STORE it at the named address, then LOAD that address into R2.',
- 'Read the target address once. The cache starts empty, so this first access misses.',
- 'Read 0x10 twice. The first access fills the cache; the second can hit.',
- 'LOAD R1, [0x10], then LOAD R2, [0x14] and revisit 0x10 with LOAD R3.',
- 'Read 0x10, access 0x20, then return to 0x10 while its block remains cached.',
- 'Use the address pattern 0x10, 0x20, 0x10, 0x30, 0x10 to show a miss followed by reuse.',
- 'Load R1, put independent work between the load and ADD, use R1 in the ADD, then store the result.',
- 'Prepare two independent input registers first; after both are ready, ADD them into R3.',
- 'MOV the value into R1, then use R1 for both ADD inputs and place the sum in R2.',
- 'Prepare the equal values in R1 and R2, compare those registers, and use BEQ with the cabin label.',
- 'LOAD R1 from 0x20, set R5 to 1 while it advances, then ADD R1 and R5 into R6.',
- 'Prepare R1 with 2, then add R1 to itself into R2.',
- 'Move 7 into R1, STORE it at 0x10, then LOAD that address into R2.',
- 'Read 0x10, access 0x20, then return to 0x10.',
- 'LOAD R1, prepare R3 independently with MOV, then ADD both registers into R2.',
- 'LOAD R1 from 0x10 and R2 from 0x14; ADD into R3 and STORE R3 at 0x18.'
-];
 const chapterThreeChoices=[
  [{prompt:'Choose independent work for the first register.',answer:'MOV R1, 2',options:['MOV R2, 2','LOAD R1, [0x10]','ADD R1, R1, R1']},{prompt:'Prepare the second value.',answer:'MOV R2, 3',options:['MOV R1, 3','LOAD R2, [0x14]','ADD R2, R1, R1']},{prompt:'Add both values into R3.',answer:'ADD R3, R1, R2',options:['ADD R2, R1, R1','SUB R3, R1, R2','ADD R3, R2, R2']}],
  [{prompt:'Create the value that will be forwarded.',answer:'MOV R1, 4',options:['MOV R2, 4','MOV R1, 2','LOAD R1, [0x10]']},{prompt:'Use R1 immediately in the ALU.',answer:'ADD R2, R1, R1',options:['ADD R1, R2, R2','SUB R2, R1, R1','ADD R2, R1, R2']}],
- [{prompt:'Set the first value.',answer:'MOV R1, 5',options:['MOV R1, 3','MOV R2, 5','LOAD R1, [0x10]']},{prompt:'Set an equal value.',answer:'MOV R2, 5',options:['MOV R2, 8','MOV R1, 5','LOAD R2, [0x10]']},{prompt:'Compare the registers.',answer:'CMP R1, R2',options:['ADD R1, R2, R1','CMP R2, R1','SUB R1, R2, R1']},{prompt:'Take the path when equal.',answer:'BEQ cabin',options:['BNE cabin','BGT cabin','JMP cabin']}],
+ [{prompt:'Set the first value.',answer:'MOV R1, 5',options:['MOV R1, 3','MOV R2, 5','LOAD R1, [0x10]']},{prompt:'Set an equal value.',answer:'MOV R2, 5',options:['MOV R2, 8','MOV R1, 5','LOAD R2, [0x10]']},{prompt:'Compare the registers.',answer:'CMP R1, R2',options:['ADD R1, R2, R1','CMP R1, R1','SUB R1, R2, R1']},{prompt:'Take the path when equal.',answer:'BEQ cabin',options:['BNE cabin','BGT cabin','JMP cabin']}],
  [{prompt:'Load the value from 0x20.',answer:'LOAD R1, [0x20]',options:['LOAD R1, [0x10]','LOAD R5, [0x20]','STORE R1, [0x20]']},{prompt:'Schedule independent work in R5.',answer:'MOV R5, 1',options:['MOV R1, 1','ADD R6, R1, R5','STORE R5, [0x20]']},{prompt:'Add into R6.',answer:'ADD R6, R1, R5',options:['ADD R5, R6, R1','ADD R6, R5, R5','SUB R6, R1, R5']}]
 ];
 const memorySpeedChoices=[
@@ -120,15 +93,43 @@ const capstoneChoices=[
 ];
 instructionChoices=[...foundationChoices.slice(0,5),...chapterTwoChoices,...memorySpeedChoices,foundationChoices[5],...chapterThreeChoices,...capstoneChoices];
 const challengeFormats={
- 0:{tag:'PREDICT OUTPUT',prompts:['Predict the register value after this instruction runs.'],labels:[['R1 = 1','R1 = 2','R2 = 1','R1 stays unchanged']]},
- 4:{tag:'SPOT THE BUG',prompts:[null,null,null,'Which branch instruction has the bug?'],labels:[null,null,null,['Correct: BEQ follows CMP','Bug: BNE takes the unequal path','Bug: BGT needs a greater-than result','Bug: JMP ignores the comparison']]},
- 19:{tag:'CHOOSE A SCHEDULE',prompts:['Choose the load that starts the schedule.','Pick independent work while the load completes.','Choose the dependent operation that runs after it.'],labels:[['Start: LOAD R1 from 0x20','Wrong address: LOAD R1 from 0x10','Wrong target: LOAD R5 from 0x20','Bug: write memory instead of loading'],['Good: set R5 independently','Bad: overwrite the loaded R1','Bad: use R1 before it is ready','Bad: store before the value exists'],['Finish: add R1 and R5 into R6','Bad: overwrite R5 with R6','Bad: add R5 to itself','Bad: subtract the wrong values']]}
+ 0:{tag:'PREDICT OUTPUT',prompts:['Which output leaves R1 holding 1?'],labels:[['R1 = 1','R1 = 2','R2 = 1','R1 stays unchanged']]},
+ 4:{tag:'BRANCH DECISION'},
+ 19:{tag:'CHOOSE A SCHEDULE'}
 };
 const initialChoices=instructionChoices;
 Object.entries(challengeFormats).forEach(([stage,format])=>{
  const groups=initialChoices[Number(stage)];
- groups.forEach((group,index)=>{if(format.prompts[index])group.prompt=format.prompts[index];if(format.labels[index])group.displayOptions=format.labels[index]});
+ groups.forEach((group,index)=>{if(format.prompts?.[index])group.prompt=format.prompts[index];if(format.labels?.[index])group.displayOptions=format.labels[index]});
 });
+const uniqueChoicePrompts=[
+ ['Which output leaves R1 holding 1?'],
+ ['Put 4 in R1.','Add R1 to itself and write the result into R2.'],
+ ['Put 7 in R1.','Store R1 at address 0x10.','Load address 0x10 into R2.'],
+ ['Load address 0x10 into R1 for the first access.','Load address 0x10 into R1 again.'],
+ ['Put 5 in R1.','Put 5 in R2.','Compare R1 with R2.','After the comparison, branch to cabin only if the values are equal.'],
+ ['Load address 0x20 into R1.'],
+ ['Put 6 in R3.','Store R3 at address 0x24.','Load address 0x24 into R4.'],
+ ['Load address 0x10 into R1.','Load neighboring address 0x14 into R2.'],
+ ['Load address 0x10 into R1.','Load address 0x20 into R2.','Read address 0x10 into R1 again.'],
+ ['Put 3 in R1.','Store R1 at address 0x14.','Load address 0x14 into R2.'],
+ ['Read address 0x10 into R1 for its first access.'],
+ ['Read address 0x10 into R1 for its first access.','Read address 0x10 into R1 again.'],
+ ['Read address 0x10 into R1.','Read neighboring address 0x14 into R2.','Read address 0x10 into R3.'],
+ ['Read address 0x10 into R1.','Read address 0x20 into R2.','Read address 0x10 into R1 again.'],
+ ['Read address 0x10 into R1.','Read address 0x20 into R2.','Read address 0x10 into R1 again.','Read address 0x30 into R3.','Read address 0x10 into R1 again.'],
+ ['Load address 0x10 into R1.','Insert a NOP directly after the load.','Add R1 and R3 into R2 after the NOP.','Store R2 at address 0x14.'],
+ ['Put 2 in R1.','Put 3 in R2.','Add R1 and R2 into R3.'],
+ ['Put 4 in R1.','Add R1 to itself and write the result into R2.'],
+ ['Put 5 in R1.','Put 5 in R2.','Compare R1 with R2.','After the comparison, branch to cabin only if the values are equal.'],
+ ['Load address 0x20 into R1.','While the load completes, put 1 in R5.','Add R1 and R5 into R6.'],
+ ['Put 2 in R1.','Add R1 to itself and write the result into R2.'],
+ ['Put 7 in R1.','Store R1 at address 0x10.','Load address 0x10 into R2.'],
+ ['Read address 0x10 into R1.','Read address 0x20 into R2.','Read address 0x10 into R1 again.'],
+ ['Load address 0x10 into R1.','While the load completes, put 2 in R3.','Add R1 and R3 into R2.'],
+ ['Load address 0x10 into R1.','Load address 0x14 into R2.','Add R1 and R2 into R3.','Store R3 at address 0x18.']
+];
+instructionChoices.forEach((groups,stage)=>groups.forEach((group,step)=>{group.prompt=uniqueChoicePrompts[stage][step]}));
 let selectedChoices = [];
 let activeOptions = [];
 let activeLabels = [];
@@ -215,13 +216,27 @@ function playSound(kind){
 function loadProgress(){
  try{
   const p=JSON.parse(localStorage.getItem(storeKey));
-  if(p?.version===5&&Array.isArray(p.completedByChapter))return {completedByChapter:Array.from({length:5},(_,i)=>Math.max(0,Math.min(5,p.completedByChapter[i]||0))),unlockedChapters:Math.max(1,Math.min(5,p.unlockedChapters||1)),currentChapter:Math.max(0,Math.min(4,p.currentChapter||0)),markers:p.markers||{}};
+  if(p?.version===5&&Array.isArray(p.completedByChapter)){
+   const completedByChapter=Array.from({length:5},(_,i)=>Math.max(0,Math.min(5,p.completedByChapter[i]||0)));
+   const artifacts=Array.isArray(p.artifacts)?p.artifacts.filter(i=>Number.isInteger(i)&&i>=0&&i<5):completedByChapter.map((count,i)=>count===5?i:-1).filter(i=>i>=0);
+   return {completedByChapter,unlockedChapters:Math.max(1,Math.min(5,p.unlockedChapters||1)),currentChapter:Math.max(0,Math.min(4,p.currentChapter||0)),markers:p.markers||{},starsByStage:Array.from({length:levels.length},(_,i)=>Math.max(0,Math.min(3,Number(p.starsByStage?.[i])||0))),artifacts:[...new Set(artifacts)]};
+  }
   const legacy=Math.max(0,Math.min(6,p?.completed||0));
-  return {completedByChapter:[Math.min(5,legacy),0,0,0,0],unlockedChapters:legacy>=5?2:1,currentChapter:0};
- }catch{return {completedByChapter:[0,0,0,0,0],unlockedChapters:1,currentChapter:0}}
+  const completedByChapter=[Math.min(5,legacy),0,0,0,0];
+  return {completedByChapter,unlockedChapters:legacy>=5?2:1,currentChapter:0,markers:{},starsByStage:Array(levels.length).fill(0),artifacts:legacy>=5?[0]:[]};
+ }catch{return {completedByChapter:[0,0,0,0,0],unlockedChapters:1,currentChapter:0,markers:{},starsByStage:Array(levels.length).fill(0),artifacts:[]}}
 }
 function saveProgress(){progress.currentChapter=currentChapter;localStorage.setItem(storeKey,JSON.stringify({...progress,version:5}));}
 function awardMarker(stage,name){progress.markers||={};progress.markers[stage]=[...new Set([...(progress.markers[stage]||[]),name])];saveProgress()}
+function totalStars(){return (progress.starsByStage||[]).reduce((sum,value)=>sum+(Number(value)||0),0)}
+function renderWorldScore(){const relics=progress.artifacts?.length||0;$('world-score').textContent=`★ ${totalStars()}/75 · Relics ${relics}/5`; $('world-score').setAttribute('aria-label',`View relic collection. ${relics} of 5 relics recovered.`)}
+function renderRelicCollection(){
+ $('relic-list').innerHTML=chapterInfo.map((chapter,index)=>{const found=progress.artifacts?.includes(index);return `<article class="relic-card ${found?'collected':'uncollected'}"><span class="relic-card-icon" aria-hidden="true">${chapter.artifact.icon}</span><span><b>${chapter.artifact.name}</b><small>${chapter.title}</small></span><strong>${found?'Recovered':'Not recovered'}</strong></article>`}).join('');
+}
+function referenceCycles(stage){return Math.max(...traces[stage].rows.map(row=>row.cells.length))}
+function missionRules(stage){return {budget:instructionChoices[stage].length,cycleTarget:referenceCycles(stage)}}
+function estimatedCycles(stage,instructionCount){return referenceCycles(stage)+instructionCount-traces[stage].rows.length}
+function clearRunScore(){ $('run-score').textContent=''; }
 
 // --- Execution traces -------------------------------------------------------
 // One row per instruction. `cells` lists what it does in cycle 1, 2, 3...
@@ -329,18 +344,157 @@ function moveRobot(stop){
   robotFrame=requestAnimationFrame(step);
 }
 
+// ---------- Stage landmarks ----------
+// Every stage picks five landmarks, one for each pipeline station, so the map
+// always shows the idea the current stage is teaching.
+const landmarkLib={
+  post:{name:'Signpost',desc:'Fetch follows the sign to the next instruction.',halo:-34},
+  scroll:{name:'Instruction scroll',desc:'Fetch reads the next instruction from the scroll.',halo:-40},
+  mailbox:{name:'Address mailbox',desc:'Fetch and load look up a memory address.',halo:-42},
+  hitmiss:{name:'HIT / MISS boards',desc:'The cache either has the data (hit) or does not (miss).',halo:-40},
+  fork:{name:'Branch signpost',desc:'A branch chooses the next instruction or jumps elsewhere.',halo:-44},
+  lantern:{name:'Decode lantern',desc:'Decode lights up what the instruction asks for.',halo:-52},
+  regs:{name:'Register shelf',desc:'Decode reads values from registers; writeback saves them.',halo:-34},
+  gear:{name:'Decoder gears',desc:'Decode turns the instruction into control signals.',halo:-40},
+  gate:{name:'Stall gate',desc:'The gate holds work back until its data is ready.',halo:-44},
+  fire:{name:'Execute fire',desc:'Execute does the work.',halo:-30},
+  alu:{name:'ALU stone',desc:'The ALU adds, subtracts, and compares.',halo:-34},
+  cart:{name:'Data cart',desc:'A load or store carries a value toward memory.',halo:-34},
+  sleds:{name:'Overlap sleds',desc:'Stages overlap so several instructions run at once.',halo:-34},
+  bypass:{name:'Forwarding bridge',desc:'Forwarding passes a result straight on, skipping the wait.',halo:-48},
+  hourglass:{name:'Stall hourglass',desc:'A dependency makes an instruction wait.',halo:-44},
+  wrongpath:{name:'Wrong-path sign',desc:'A taken branch drops work from the wrong path.',halo:-40},
+  hotlamp:{name:'Hot brazier',desc:'Data reused often stays hot in the cache.',halo:-60},
+  lake:{name:'Memory lake',desc:'Memory keeps values until they are needed.',halo:-8},
+  drawers:{name:'Address drawers',desc:'Each drawer is one memory address.',halo:-40},
+  tiers:{name:'Cache tiers',desc:'L1 is fastest; RAM is largest and slowest.',halo:-44},
+  books:{name:'Neighbor books',desc:'Nearby addresses arrive together in one block.',halo:-34},
+  cabin:{name:'Writeback cabin',desc:'Writeback delivers the result to its destination.',halo:-24},
+  beacon:{name:'Result beacon',desc:'The finished result lights the beacon.',halo:-52}
+};
+// IF, ID, EX, MEM, WB for each of the 25 stages
+const stageLandmarks=[
+  'post lantern fire lake cabin','scroll regs alu lake cabin','scroll regs cart drawers cabin','hitmiss lantern cart tiers cabin','fork regs alu lake cabin',
+  'mailbox lantern cart drawers regs','scroll regs cart drawers cabin','post gear cart books cabin','hitmiss lantern cart tiers regs','scroll regs cart drawers cabin',
+  'hitmiss gear cart tiers cabin','hitmiss lantern cart tiers regs','post gear cart books cabin','hitmiss regs hotlamp tiers cabin','mailbox lantern hotlamp tiers beacon',
+  'scroll gate hourglass lake cabin','scroll lantern sleds lake cabin','scroll regs bypass lake cabin','fork gate wrongpath lake cabin','scroll gate sleds drawers cabin',
+  'scroll regs alu lake beacon','mailbox regs cart drawers beacon','hitmiss lantern cart tiers beacon','scroll gate sleds drawers beacon','post gear alu tiers beacon'
+].map(row=>row.split(' '));
+const landmarkStations=['IF','ID','EX','MEM','WB'];
+const landmarkSpots={IF:[100,270],ID:[300,300],EX:[500,250],MEM:[700,282],WB:[900,248]};
+let landmarkStage=-1;
+function renderLandmarks(){
+  if(landmarkStage===currentLevel)return;
+  landmarkStage=currentLevel;
+  const layer=$('landmark-layer'),ids=stageLandmarks[currentLevel]||stageLandmarks[0];
+  const active=new Set([...layer.querySelectorAll('.landmark.active')].map(el=>el.dataset.st));
+  layer.innerHTML=ids.map((id,i)=>{
+    const st=landmarkStations[i],[x,y]=landmarkSpots[st],lm=landmarkLib[id];
+    return `<g class="landmark ${active.has(st)?'active':''}" data-st="${st}" data-sym="${id}" transform="translate(${x} ${y})"><ellipse class="halo" cy="${lm.halo}" rx="82" ry="62" fill="url(#warm)"/><g class="sym-wrap"><g class="sym-enter" style="animation-delay:${i*90}ms"><use href="#sym-${id}"/></g></g></g>`;
+  }).join('');
+}
+function renderMapKey(){
+  const ids=stageLandmarks[currentLevel]||stageLandmarks[0];
+  $('map-key').innerHTML='<b>MAP KEY</b>'+ids.map((id,i)=>`<span class="key-chip" title="${landmarkLib[id].desc}"><i>${landmarkStations[i]}</i>${landmarkLib[id].name}</span>`).join('')+`<span class="key-note">${landmarkLib[ids[2]].desc} ${landmarkLib[ids[3]].desc}</span>`;
+}
+
+// ---------- Motion and particles ----------
+const fxOn=()=>!reducedMotion.matches;
+let robotFxTimer=0,trailFx=0;
+function setRobot(state,ms=0){
+  const r=$('robot');['working','cheer','oops'].forEach(c=>r.classList.remove(c));clearTimeout(robotFxTimer);
+  if(!state)return;
+  r.classList.add(state);
+  if(ms)robotFxTimer=setTimeout(()=>r.classList.remove(state),ms);
+}
+function robotPoint(){
+  const r=$('robot').getBoundingClientRect(),l=$('fx-layer').getBoundingClientRect();
+  if(!l.width)return {x:50,y:70};
+  return {x:(r.left+r.width/2-l.left)/l.width*100,y:(r.top+r.height*.38-l.top)/l.height*100};
+}
+function spawn(kind,x,y,vars={},life=1300){
+  const layer=$('fx-layer');if(!layer||!fxOn())return;
+  const el=document.createElement('i');el.className=`fx-p fx-${kind}`;
+  el.style.setProperty('--x',x+'%');el.style.setProperty('--y',y+'%');
+  for(const k in vars)el.style.setProperty('--'+k,vars[k]);
+  layer.appendChild(el);setTimeout(()=>el.remove(),life);
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fxColors=['#ffd166','#74dcc0','#f4bfd0','#b3a5e0','#8fc7e8','#f08a58'];
+function burst(x,y,count,kinds=['star','dot']){
+  for(let i=0;i<count;i++){
+    const ang=rnd(0,Math.PI*2),dist=rnd(4,11);
+    spawn(kinds[i%kinds.length],x,y,{dx:Math.cos(ang)*dist+'cqw',dy:Math.sin(ang)*dist-3+'cqw',rot:rnd(-240,240)+'deg',c:fxColors[i%fxColors.length],s:rnd(7,13)+'px',dur:rnd(.8,1.3)+'s',fall:'3cqw'},1500);
+  }
+}
+function firework(x,y){
+  const c=fxColors[Math.floor(Math.random()*fxColors.length)];
+  spawn('ring',x,y,{c,dur:'.9s'},1000);
+  for(let i=0;i<16;i++){const ang=i/16*Math.PI*2;spawn('dot',x,y,{dx:Math.cos(ang)*9+'cqw',dy:Math.sin(ang)*9+'cqw',c,s:'6px',dur:'1.1s',fall:'4cqw',rot:'0deg'},1400)}
+}
+function confetti(n){
+  for(let i=0;i<n;i++)spawn('confetti',rnd(4,96),-4,{dx:rnd(-6,6)+'cqw',dy:rnd(20,32)+'cqw',rot:rnd(-540,540)+'deg',c:fxColors[i%fxColors.length],s:rnd(6,10)+'px',dur:rnd(1.6,2.6)+'s',fall:'0cqw'},2800);
+}
+function skyLanterns(n){
+  for(let i=0;i<n;i++)setTimeout(()=>spawn('lantern',rnd(55,96),rnd(70,88),{dx:rnd(-8,8)+'cqw',dy:rnd(-34,-26)+'cqw',dur:rnd(4.2,5.6)+'s',rot:'0deg',fall:'0cqw'},6000),i*260);
+}
+function startRunFx(){
+  setRobot('working');
+  if(!fxOn())return;
+  clearInterval(trailFx);
+  trailFx=setInterval(()=>{
+    const spark=document.querySelector('.trail-spark'),l=$('fx-layer').getBoundingClientRect(),sp=spark.getBoundingClientRect();
+    if(!l.width||!sp.width)return;
+    spawn('glint',(sp.left+sp.width/2-l.left)/l.width*100,(sp.top+sp.height/2-l.top)/l.height*100,{dx:rnd(-2,2)+'cqw',dy:rnd(0,3)+'cqw',s:rnd(4,8)+'px',dur:'.7s',c:'#ffe29a',rot:'0deg',fall:'0cqw'},800);
+  },85);
+}
+function stopRunFx(){clearInterval(trailFx);$('robot').classList.remove('working')}
+function celebrate(stars,chapterDone){
+  const scene=$('scene');
+  scene.classList.remove('fx-cheer');void scene.offsetWidth;scene.classList.add('fx-cheer');setTimeout(()=>scene.classList.remove('fx-cheer'),1700);
+  setRobot('cheer',1800);
+  document.querySelectorAll('.landmark').forEach((el,i)=>{
+    el.classList.remove('cheer');void el.getBoundingClientRect();el.style.setProperty('--d',i*120+'ms');el.classList.add('cheer');
+    setTimeout(()=>el.classList.remove('cheer'),1700+i*120);
+  });
+  if(!fxOn())return;
+  const p=robotPoint();burst(p.x,p.y-6,16,['star','dot']);
+  const shows=stars>=3?4:stars===2?2:1;
+  for(let i=0;i<shows;i++)setTimeout(()=>firework(rnd(14,86),rnd(12,34)),350+i*430);
+  if(stars>=3)confetti(28);
+  if(chapterDone)skyLanterns(10);
+}
+function failFx(){
+  setRobot('oops',1200);
+  document.querySelectorAll('.landmark').forEach((el,i)=>{el.classList.remove('shiver');void el.getBoundingClientRect();el.style.setProperty('--d',i*60+'ms');el.classList.add('shiver');setTimeout(()=>el.classList.remove('shiver'),900)});
+  if(!fxOn())return;
+  const p=robotPoint();
+  spawn('ring',p.x,p.y,{c:'#f39481',dur:'.8s'},900);
+  for(let i=0;i<7;i++)spawn('dust',p.x+rnd(-3,3),p.y+4,{dx:rnd(-6,6)+'cqw',dy:rnd(-5,-1)+'cqw',s:rnd(10,18)+'px',dur:rnd(.8,1.2)+'s',rot:'0deg',fall:'0cqw'},1300);
+  for(let i=0;i<5;i++)spawn('dot',p.x,p.y-2,{dx:rnd(-8,8)+'cqw',dy:rnd(-9,-3)+'cqw',c:'#f39481',s:'5px',dur:'.8s',fall:'5cqw',rot:'0deg'},1000);
+}
+function updateReady(){
+  const btn=$('run-button');if(!btn)return;
+  const ready=!solved&&!running&&!hasRun&&Array.isArray(selectedChoices)&&selectedChoices.length>0&&selectedChoices.every(c=>c>=0);
+  btn.classList.toggle('ready',ready);
+}
+let justCleared=-1;
 function renderRoute(){
   const offset=chapterStart(currentChapter),chapterProgress=progress.completedByChapter[currentChapter];
   moveRobot(chapterProgress);
   document.body.dataset.chapter=currentChapter+1;
+  renderLandmarks();
+  $('chapter-menu-current').textContent=`${currentChapter+1} · ${chapterInfo[currentChapter].title}`;
+  renderMapKey();
   const menu=$("chapter-menu-list");
-  menu.innerHTML=chapterInfo.map((chapter,index)=>{const done=progress.completedByChapter[index],unlocked=index<progress.unlockedChapters,state=done===stagesPerChapter?"Complete":unlocked?"In progress":`Locked · finish Chapter ${index} to unlock`;return `<li><button type="button" class="chapter-menu-item ${index===currentChapter?"current":""}" data-chapter="${index}" ${unlocked?"":"disabled"} ${index===currentChapter?"aria-current=\"step\"":""}><span class="chapter-menu-title">${index+1}. ${chapter.title}</span><span class="chapter-menu-status">${done}/${stagesPerChapter} stages · ${state}</span></button></li>`}).join("");
+  menu.innerHTML=chapterInfo.map((chapter,index)=>{const done=progress.completedByChapter[index],unlocked=index<progress.unlockedChapters,complete=done===stagesPerChapter,status=unlocked?(complete?`✓ ${done}/${stagesPerChapter}`:`${done}/${stagesPerChapter}`):'🔒',ariaStatus=complete?'complete':unlocked?`${done} of ${stagesPerChapter} stages complete`:'locked';return `<li><button type="button" class="chapter-menu-item ${index===currentChapter?"current":""}" data-chapter="${index}" ${unlocked?"":"disabled"} aria-label="Chapter ${index+1}, ${chapter.title}, ${ariaStatus}" ${index===currentChapter?"aria-current=\"step\"":""}><span class="chapter-menu-row"><span class="chapter-menu-title">${index+1}. ${chapter.title}</span><span class="chapter-menu-status" aria-hidden="true">${status}</span></span>${index===currentChapter?`<span class="chapter-menu-topic">${chapter.topic}</span>`:''}</button></li>`}).join("");
   menu.querySelectorAll("[data-chapter]").forEach(button=>button.addEventListener("click",()=>loadChapter(Number(button.dataset.chapter))));
   $('chapter-count').textContent=`CHAPTER ${currentChapter+1} · ${chapterInfo[currentChapter].title} · STAGE ${Math.min(currentLevel-offset+1,stagesPerChapter)} OF ${stagesPerChapter}`;
-  $('level-list').innerHTML=levels.slice(offset,offset+stagesPerChapter).map((item,local)=>{const done=local<chapterProgress,unlocked=local<=chapterProgress,state=done?'complete':unlocked?'open':'locked',global=offset+local;return `<li class="${done?'done':''}"><button type="button" class="stop ${global===currentLevel?'selected':''} ${done?'completed':''}" data-level="${global}" ${unlocked?'':'disabled'} ${global===currentLevel?'aria-current="step"':''} aria-label="Chapter ${currentChapter+1}, stage ${local+1}: ${item.short}, ${state}"><i>${done?'✓':local+1}</i><span>${item.short}</span></button></li>`}).join('');
+  $('level-list').innerHTML=levels.slice(offset,offset+stagesPerChapter).map((item,local)=>{const done=local<chapterProgress,unlocked=local<=chapterProgress,state=done?'complete':unlocked?'open':'locked',global=offset+local,stars=progress.starsByStage?.[global]||0,starLabel=done?`${'★'.repeat(stars)}<span class="empty">${'☆'.repeat(3-stars)}</span>`:'';return `<li class="${done?'done':''}"><button type="button" class="stop ${global===currentLevel?'selected':''} ${done?'completed':''} ${global===justCleared?'just-cleared':''}" data-level="${global}" ${unlocked?'':'disabled'} ${global===currentLevel?'aria-current="step"':''} aria-label="Chapter ${currentChapter+1}, stage ${local+1}: ${item.short}, ${state}${done?`, ${stars} of 3 stars`:''}"><i>${done?'✓':local+1}</i><span>${item.short}</span>${done?`<small class="stop-stars">${starLabel}</small>`:''}</button></li>`}).join('');
   $('level-list').querySelectorAll('.stop').forEach(button=>button.addEventListener('click',()=>{playSound('select');loadStage(Number(button.dataset.level))}));
   const total=progress.completedByChapter.reduce((sum,value)=>sum+value,0);
   $('progress-label').textContent=`${total} of ${levels.length} stages complete · Chapter ${currentChapter+1} of ${chapterInfo.length}`;
+  renderWorldScore();
 }
 function loadStage(index){
   const chapter=chapterOfLevel(index);if(chapter>=progress.unlockedChapters)return;
@@ -348,19 +502,29 @@ function loadStage(index){
   const level=levels[index];
   $('skill-label').textContent=level.skill;
   $('mission-title').textContent=level.title; $('brief-copy').textContent=level.description; $('brief-goal').textContent=level.objective;
+  clearRunScore();
+  $('story-copy').textContent=`${chapterInfo[chapter].story} Current stop: ${level.brief}.`;
   failedAttempts=0;hintsUsed=0;
-  const format=challengeFormats[index];$('format-tag').textContent=format?.tag||'INSTRUCTION PICK';$('challenge-heading').textContent=format?.tag==='PREDICT OUTPUT'?'Predict the output':format?.tag==='SPOT THE BUG'?'Inspect the sequence':format?.tag==='CHOOSE A SCHEDULE'?'Build the schedule':'Your program';
+  const format=challengeFormats[index];$('format-tag').textContent=format?.tag||'INSTRUCTION PICK';$('challenge-heading').textContent=format?.tag==='PREDICT OUTPUT'?'Predict the output':format?.tag==='BRANCH DECISION'?'Choose the branch':format?.tag==='CHOOSE A SCHEDULE'?'Build the schedule':'Your program';
   $('hint-text').textContent=''; $('brief-hint').textContent=level.briefHint; $('hint-label').textContent='Conceptual nudge';
   $('hint-panel').hidden=true; $('hint-button').setAttribute('aria-expanded','false'); $('hint-button').textContent='Need a hint?';
-  $('route-challenge').hidden=true;$('route-challenge').innerHTML='';$('marker-status').textContent='';
+  $('marker-status').textContent='';
   $('level-name').textContent=level.name; $('level-subtitle').textContent=level.subtitle;
-  $('manual-code').open=false;
-  prepareChoices(); resetCode(); renderRoute(); $('mission-scroll').scrollTop=0;
+  prepareChoices(); resetCode(); renderRoute();
+  $('mission-scroll').scrollTop=0;
 }
-function setRunButton(label,disabled=false){ $('run-button').textContent=label; $('run-button').disabled=disabled; }
+function setRunButton(label,disabled=false){ $('run-button').textContent=label; $('run-button').disabled=disabled; updateReady(); }
 function say(message,kind=''){ $('console').className=`console ${kind}`; $('console').textContent=message; }
-function resetMachine(){ stopTimers(); solved=false; hasRun=false; cycle=0; setRunButton('Run code'); renderMachine(); }
-function resetCode(){ selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1); $('code-editor').value=''; updateLines(); renderBuilder(); resetMachine(); say('Choose an instruction for each step, then run your code.'); }
+function setStoryComplete(complete){
+ const card=$('story-card');
+ card.classList.toggle('complete',complete);
+ $('story-state').textContent=complete?'MARKER RESTORED':'IN PROGRESS';
+ $('story-result').textContent=complete?chapterInfo[currentChapter].reward:'';
+ $('story-result').hidden=!complete;
+ $('scene').classList.toggle('mission-cleared',complete);
+}
+function resetMachine(){ stopTimers(); stopRunFx(); solved=false; hasRun=false; cycle=0; $('scene').classList.remove('map-running','wrong-answer','rewarding');$('reward-burst').textContent=''; setRunButton('Run code'); setStoryComplete(false); $('run-score').textContent=''; $('execution-debrief').hidden=true; $('execution-debrief').open=false; $('debrief-steps').replaceChildren(); $('debrief-state').textContent=''; $('debrief-note').textContent=''; $('debrief-cycles').textContent=''; renderMachine(); }
+function resetCode(){ selectedChoices=Array(instructionChoices[currentLevel].length).fill(-1); $('code-editor').value=''; renderBuilder(); resetMachine(); say('Choose one instruction for every step, then run the sequence.'); }
 // Any edit after a run clears the old result so the screen never shows stale state.
 function edited(){ if(hasRun||solved||running){resetMachine();say('Program changed. Run it again to see the result.')} }
 
@@ -370,11 +534,11 @@ function prepareChoices(){
  activeOptions=shuffled.map(group=>group.map(option=>option.code));activeLabels=shuffled.map(group=>group.map(option=>option.label));
 }
 function renderBuilder(){
+ updateReady();
  const groups=instructionChoices[currentLevel];
  $('instruction-builder').innerHTML=groups.map((group,i)=>`<fieldset class="choice-step ${selectedChoices[i]>=0?'filled':''}"><legend><i>${i+1}</i>${group.prompt}</legend><div>${activeOptions[i].map((option,j)=>`<button type="button" class="instruction-choice ${selectedChoices[i]===j?'chosen':''}" data-step="${i}" data-choice="${j}" aria-pressed="${selectedChoices[i]===j}"><code>${activeLabels[i][j]}</code></button>`).join('')}</div></fieldset>`).join('');
- $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.step),choice=Number(button.dataset.choice);selectedChoices[step]=choice;playSound('select');edited();renderBuilder();$('instruction-builder').querySelector(`[data-step="${step}"][data-choice="${choice}"]`).focus({preventScroll:true});$('code-editor').value=selectedChoices.map((c,i)=>c<0?'':activeOptions[i][c]).filter(Boolean).join('\n');updateLines()}));
+ $('instruction-builder').querySelectorAll('.instruction-choice').forEach(button=>button.addEventListener('click',()=>{const step=Number(button.dataset.step),choice=Number(button.dataset.choice);selectedChoices[step]=choice;playSound('select');edited();renderBuilder();$('instruction-builder').querySelector(`[data-step="${step}"][data-choice="${choice}"]`).focus({preventScroll:true});$('code-editor').value=selectedChoices.map((c,i)=>c<0?'':activeOptions[i][c]).filter(Boolean).join('\n')}));
 }
-function updateLines(){const n=$('code-editor').value.split('\n').length;$('line-numbers').innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>')}
 
 // Draw the scene, state panel and timing chart for the current cycle.
 function renderMachine(){
@@ -426,53 +590,125 @@ function play(){
  playTimer=setInterval(()=>{if(cycle>=cycleCount()){pause();return}cycle++;renderMachine()},750);
 }
 
+function debriefInstruction(text){
+ const line=text.trim(),mov=line.match(/^mov\s+(r\d+)\s*,\s*(-?\d+)$/i),load=line.match(/^load\s+(r\d+)\s*,\s*\[(0x[\da-f]+|\d+)\]$/i),store=line.match(/^store\s+(r\d+)\s*,\s*\[(0x[\da-f]+|\d+)\]$/i),alu=line.match(/^(add|sub)\s+(r\d+)\s*,\s*(r\d+)\s*,\s*(r\d+)$/i),cmp=line.match(/^cmp\s+(r\d+)\s*,\s*(r\d+)$/i),branch=line.match(/^(beq|bne|bgt)\s+([\w.]+)$/i);
+ if(mov)return {op:'MOV',reads:[],writes:[mov[1].toUpperCase()],run:(r,m)=>{r[mov[1].toUpperCase()]=Number(mov[2]);return `${mov[1].toUpperCase()} receives ${mov[2]}. MOV copies the immediate value into a register.`}};
+ if(load)return {op:'LOAD',reads:[],writes:[load[1].toUpperCase()],run:(r,m,cache)=>{const address=load[2].toUpperCase(),block=Math.floor(Number(address)/8),hit=cache.has(block),value=m[address]??'an unspecified value';cache.add(block);r[load[1].toUpperCase()]=value;return `${load[1].toUpperCase()} reads ${value} from memory at ${address}; this access is a cache ${hit?'hit':'miss'} in the simplified 8-byte-block model.`}};
+ if(store)return {op:'STORE',reads:[store[1].toUpperCase()],writes:[],run:(r,m)=>{const address=store[2].toUpperCase(),value=r[store[1].toUpperCase()]??'an unknown register value';m[address]=value;return `STORE writes ${value} from ${store[1].toUpperCase()} to memory at ${address}.`}};
+ if(alu)return {op:alu[1].toUpperCase(),reads:[alu[3].toUpperCase(),alu[4].toUpperCase()],writes:[alu[2].toUpperCase()],run:(r)=>{const a=r[alu[3].toUpperCase()],b=r[alu[4].toUpperCase()],numeric=typeof a==='number'&&typeof b==='number',value=numeric?(alu[1].toLowerCase()==='add'?a+b:a-b):`${a??alu[3].toUpperCase()} ${alu[1].toLowerCase()} ${b??alu[4].toUpperCase()}`;r[alu[2].toUpperCase()]=value;return `The ALU reads ${a??alu[3].toUpperCase()} and ${b??alu[4].toUpperCase()}, ${alu[1].toLowerCase()}s them, and writes ${value} to ${alu[2].toUpperCase()}.`}};
+ if(cmp)return {op:'CMP',reads:[cmp[1].toUpperCase(),cmp[2].toUpperCase()],writes:[],run:(r,m,cache,flags)=>{const a=r[cmp[1].toUpperCase()],b=r[cmp[2].toUpperCase()];flags.equal=a!==undefined&&b!==undefined&&a===b;return `CMP compares ${cmp[1].toUpperCase()} (${a??'unknown'}) with ${cmp[2].toUpperCase()} (${b??'unknown'}); the equal flag is ${flags.equal?'set':'not set'}.`}};
+ if(branch)return {op:branch[1].toUpperCase(),reads:[],writes:[],run:(r,m,cache,flags)=>{const taken=branch[1].toLowerCase()==='beq'?flags.equal:branch[1].toLowerCase()==='bne'?!flags.equal:false;return `${branch[1].toUpperCase()} ${taken?'takes':'does not take'} the ${branch[2]} path based on the comparison flag.`}};
+ if(/^nop$/i.test(line))return {op:'NOP',reads:[],writes:[],run:()=> 'NOP changes no register or memory value; it occupies a pipeline slot so earlier work can advance.'};
+ return {op:line.split(/\s+/)[0]?.toUpperCase()||'?',reads:[],writes:[],run:()=> 'This instruction is shown in the selected sequence but is outside the simplified execution model.'};
+}
+function renderAttemptDebrief(code,stage,cycles,isCorrect,budgetExceeded=false){
+ const panel=$('execution-debrief'),steps=$('debrief-steps');steps.replaceChildren();panel.hidden=false;panel.open=!isCorrect;
+ const lines=code.split('\n').map(line=>line.trim()).filter(Boolean),groups=instructionChoices[stage];
+ if(!isCorrect){
+  $('debrief-heading').textContent='CHECK THIS STEP';$('debrief-cycles').textContent='';
+  const required=groups.find(group=>!lines.some(line=>line.toLowerCase()===group.answer.toLowerCase()));
+  const item=document.createElement('li'),label=document.createElement('code'),why=document.createElement('p');
+  if(required){label.textContent=required.prompt;why.textContent='This step does not match the task yet. Check the instruction type, register, address, and order against the goal, then try again.'}
+  else if(budgetExceeded){label.textContent='Instruction budget';why.textContent='Your sequence is longer than this stage allows. Remove an unnecessary instruction; each extra instruction also adds to the estimated cycle count.'}
+  else {label.textContent='Check instruction order';why.textContent='The required operations appear in your code, but the sequence does not meet the task. Check that values are prepared before use, a store happens before its matching load, and comparisons happen before their branch.'}
+  item.append(label,why);steps.append(item);$('debrief-state').textContent='';$('debrief-note').textContent='Use the step prompt to locate the mismatch. The feedback waits until the map animation finishes.';return;
+ }
+ $('debrief-heading').textContent='WHAT YOUR PROGRAM DID';$('debrief-cycles').textContent=`${lines.length} instruction${lines.length===1?'':'s'} · about ${cycles} cycles`;
+ const registers={};Object.entries(traces[stage].init.reg||{}).forEach(([key,value])=>{const number=Number(value);registers[key]=Number.isFinite(number)&&String(value).trim()!==''?number:undefined});
+ const memory={};Object.entries(traces[stage].init.mem||{}).forEach(([key,value])=>{const number=Number(value);memory[key.toUpperCase()]=Number.isFinite(number)&&String(value).trim()!==''?number:value});
+ const cache=new Set(),flags={equal:false};let hits=0,misses=0;const descriptions=[];
+ lines.forEach((line,index)=>{
+  const instruction=debriefInstruction(line),item=document.createElement('li'),op=document.createElement('code'),why=document.createElement('p');
+  const cacheBefore=cache.size;op.textContent=line;why.textContent=instruction.run(registers,memory,cache,flags);if(instruction.op==='LOAD'){if(cache.size===cacheBefore)hits++;else misses++}
+  item.append(op,why);steps.append(item);descriptions.push({instruction,index});
+ });
+ const changes=[...Object.entries(registers).filter(([,value])=>value!==undefined).map(([key,value])=>`${key} = ${value}`),...Object.entries(memory).map(([key,value])=>`MEM[${key}] = ${value}`)];
+ $('debrief-state').textContent=changes.length?`State after this run · ${changes.join(' · ')}`:'No modeled register or memory values changed.';
+ const loadCount=lines.filter(line=>/^load\b/i.test(line)).length,cacheSummary=loadCount?`${misses} cache miss${misses===1?'':'es'} and ${hits} cache hit${hits===1?'':'s'} occurred in the simplified cache model.`:'This sequence did not read from memory, so there was no cache access.';
+ let note=`Your selected instruction order produced the result shown above. ${cacheSummary}`;
+ for(let i=1;i<descriptions.length;i++){
+  const previous=descriptions[i-1].instruction,current=descriptions[i].instruction,shared=current.reads.find(register=>previous.writes.includes(register));
+  if(shared&&previous.op==='LOAD'){note+=` ${current.op} reads ${shared} immediately after LOAD; the lesson’s pipeline trace illustrates the resulting data dependency.`;break}
+  if(current.reads.some(register=>descriptions.slice(0,i).some(({instruction})=>instruction.op==='LOAD'&&instruction.writes.includes(register)))){note+=' Independent work between a LOAD and its later use gives the value time to arrive before it is needed.';break}
+ }
+ if(lines.some(line=>/^beq\b/i.test(line)))note+=' A taken branch redirects instruction fetch; the branch lesson shows the wrong-path instructions being flushed.';
+ note+=' The timing chart is the lesson’s reference trace; this debrief explains the choices selected above.';
+ $('debrief-note').textContent=note;
+}
+
+function showWrongAnswer(message,budgetExceeded=false,code=''){
+ failFx();
+ const scene=$('scene');scene.classList.remove('map-running','wrong-answer');void scene.offsetWidth;scene.classList.add('wrong-answer');
+ setRunButton('Checking route…',true);say('The trail marker pauses at a fork…');
+ checkTimer=setTimeout(()=>{
+  scene.classList.remove('wrong-answer');running=false;failedAttempts++;playSound('error');setRunButton('Run code');
+  if(budgetExceeded){$('run-score').textContent=message;renderAttemptDebrief(code,currentLevel,0,false,true);say(message,'error');return}
+  renderAttemptDebrief(code,currentLevel,0,false);
+  if(failedAttempts>=4){hintsUsed=Math.max(1,hintsUsed);showStrongerHint();say(message,'error')}
+  else say(message,'error');
+ },reducedMotion.matches?350:760);
+}
+
 function runCode(){
  if(running||solved)return;
- if(selectedChoices.some(choice=>choice<0)&&!$('manual-code').open){say('Choose one instruction for every step, or type your own code.','error');return}
+ if(selectedChoices.some(choice=>choice<0)){say('Choose one instruction for every step, then run the sequence.','error');return}
  const code=$('code-editor').value.toLowerCase().replace(/\/\/.*$/gm,'');
+ const instructionCount=code.split('\n').map(line=>line.trim()).filter(line=>line&&!line.startsWith('//')).length;
  const attemptedLevel=currentLevel;
+ const rules=missionRules(attemptedLevel);
  resetMachine(); running=true; setRunButton('Running…',true);
- playSound('run'); say('Stepping through the processor…');
+ setRunButton('Following trail…',true);startRunFx();playSound('run');say('The trail marker is following your route…');
  if(window.matchMedia('(max-width: 900px)').matches)$('machine').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
  checkTimer=setTimeout(()=>{
-   running=false;
+   $('scene').classList.remove('map-running');stopRunFx();
    const level=levels[attemptedLevel];
-   if(!level.check(code)){failedAttempts++;playSound('error');setRunButton('Run code');if(failedAttempts>=4){hintsUsed=Math.max(1,hintsUsed);showStrongerHint();say('A stronger hint is now shown below.','error')}else say('Not quite yet. Check each instruction and its order, then run again.','error');return}
-   solved=true; playSound('success'); say(level.feedback,'success');
-   awardMarker(attemptedLevel,'Trail');
-   const instructionCount=code.split('\n').map(line=>line.trim()).filter(line=>line&&!line.startsWith('//')).length;
-   if(instructionCount<=instructionChoices[attemptedLevel].length)awardMarker(attemptedLevel,'Efficient');
-   if(hintsUsed===0)awardMarker(attemptedLevel,'No hint');
-   const markers=progress.markers[attemptedLevel]||[];$('marker-status').textContent=`Trail markers: ${markers.join(' · ')}`;
-   renderOptionalRoute(attemptedLevel);
+   if(instructionCount>rules.budget){showWrongAnswer(`Instruction budget exceeded: ${instructionCount}/${rules.budget}. Shorten the sequence and try again.`,true,code);return}
+   if(!level.check(code)){showWrongAnswer('Not quite yet. Check each instruction and its order, then try again.',false,code);return}
+   running=false;
+   const cycles=estimatedCycles(attemptedLevel,instructionCount),onPace=cycles<=rules.cycleTarget;
+   const starsThisRun=1+(onPace?1:0)+(failedAttempts===0?1:0),oldBest=progress.starsByStage[attemptedLevel]||0,bestStars=Math.max(oldBest,starsThisRun),newStars=bestStars-oldBest;
+   progress.starsByStage[attemptedLevel]=bestStars;
+   const badges=[];
+   if(failedAttempts===0){awardMarker(attemptedLevel,'First try');badges.push('First try')}
+   if(onPace){awardMarker(attemptedLevel,'Pace');badges.push('Pace')}
+   if(hintsUsed===0){awardMarker(attemptedLevel,'No hint');badges.push('No hint')}
+   saveProgress();
+   solved=true; playSound('success'); say(`${level.feedback} · ${'★'.repeat(starsThisRun)}${'☆'.repeat(3-starsThisRun)} stars this run.`,'success'); setStoryComplete(true);
+   $('run-score').textContent=`Stage cleared · ${'★'.repeat(bestStars)}${'☆'.repeat(3-bestStars)} best stars · ${instructionCount}/${rules.budget} instructions · ${cycles}/${rules.cycleTarget} cycles${badges.length?` · ${badges.join(' + ')}`:''}.`;
+   const burst=$('reward-burst');burst.textContent=newStars?`+${newStars} ★`:`BEST · ${'★'.repeat(bestStars)}`;$('scene').classList.remove('rewarding');void $('scene').offsetWidth;$('scene').classList.add('rewarding');
+   renderAttemptDebrief(code,attemptedLevel,cycles,true);
+   $('marker-status').textContent=badges.length?`BADGES · ${badges.join(' · ')}`:`Best score: ${bestStars}/3 trail stars`;
    const chapter=chapterOfLevel(attemptedLevel),localStage=attemptedLevel-chapterStart(chapter);
    if(localStage>=progress.completedByChapter[chapter]){
     progress.completedByChapter[chapter]=localStage+1;
     if(localStage===stagesPerChapter-1&&chapter<chapterInfo.length-1)progress.unlockedChapters=Math.max(progress.unlockedChapters,chapter+2);
-    saveProgress();renderRoute();
+    saveProgress();
    }
+   if(localStage===stagesPerChapter-1){progress.artifacts||=[];if(!progress.artifacts.includes(chapter))progress.artifacts.push(chapter);saveProgress()}
+   justCleared=attemptedLevel;celebrate(starsThisRun,localStage===stagesPerChapter-1);setTimeout(()=>{justCleared=-1},1700);
+   renderRoute();
    const chapterComplete=localStage===stagesPerChapter-1;
    setRunButton(chapterComplete?'Chapter complete':'Next stage',chapterComplete);
    play();
    if(chapterComplete)finishTimer=setTimeout(()=>showChapterFinish(chapter),reducedMotion.matches?900:cycleCount()*750+1400);
- },450);
+ },reducedMotion.matches?300:1850);
+ $('scene').classList.add('map-running');
 }
 $('run-button').addEventListener('click',()=>{if(solved){loadStage(Math.min(currentLevel+1,levels.length-1));window.scrollTo({top:0});return}runCode()});
 $('reset-code').addEventListener('click',resetCode);
-function showStrongerHint(){$('hint-label').textContent='Comparable example · stronger hint';$('hint-text').textContent=strongerHints[currentLevel];$('brief-hint').textContent='Use that structure with the exact details from the goal.';$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true');$('hint-button').textContent='Hide hint'}
-function toggleHint(){if($('hint-panel').hidden){hintsUsed++;if(failedAttempts>=4)showStrongerHint();else if(hintsUsed===1){$('hint-label').textContent='Conceptual nudge';$('hint-text').textContent='';$('brief-hint').textContent=levels[currentLevel].briefHint;$('hint-panel').hidden=false}else{$('hint-label').textContent='Comparable example';$('hint-text').textContent=levels[currentLevel].hint;$('brief-hint').textContent='Adapt the pattern to the values and registers in your goal.';$('hint-panel').hidden=false}$('hint-button').textContent='Hide hint';$('hint-button').setAttribute('aria-expanded','true')}else{$('hint-panel').hidden=true;$('hint-button').setAttribute('aria-expanded','false');$('hint-button').textContent=hintsUsed===1?'Show example hint':'Need a hint?'}}
-function renderOptionalRoute(stage){
- const panel=$('route-challenge'),skill=levels[stage].skill.toLowerCase();let prompt,options,answer;
- if(skill.includes('cache')){prompt='Optional cache route: after reading 0x10, then 0x20, what happens when you read 0x10 again?';options=['Cache hit','Cache miss'];answer='Cache hit'}
- else if(skill.includes('pipeline')||skill.includes('schedul')||skill.includes('hazard')){prompt='Optional pipeline route: which schedule avoids a load-use stall?';options=['LOAD R1; MOV R5, 1; ADD R6, R1, R5','LOAD R1; ADD R6, R1, R5; MOV R5, 1'];answer=options[0]}
- else{prompt='Optional trail route: which order keeps a value ready before it is used?';options=['Prepare → use → store','Use → prepare → store'];answer=options[0]}
- panel.innerHTML=`<p class="route-label">OPTIONAL CHALLENGE ROUTE</p><p>${prompt}</p><div>${options.map(option=>`<button type="button" class="route-option" data-route-answer="${option===answer}">${option}</button>`).join('')}</div><p class="route-result" id="route-result" aria-live="polite"></p><button type="button" class="link route-skip" id="route-skip">Skip route</button>`;panel.hidden=false;
- panel.querySelectorAll('[data-route-answer]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.routeAnswer==='true'){awardMarker(stage,'Route');$('route-result').textContent='Route marker earned!';$('marker-status').textContent=`Trail markers: ${(progress.markers[stage]||[]).join(' · ')}`}else{$('route-result').textContent='Try another route option, or skip to the next stage.'}}));
- $('route-skip').addEventListener('click',()=>{panel.hidden=true});
+function showStrongerHint(){
+ const chapter=chapterOfLevel(currentLevel);
+ const hints=[
+  'Compare each instruction with the goal: identify the required input, operation, and destination, then check that values are ready before they are used.',
+  'Trace the data direction. A read brings a memory value into a register; a write sends a register value to memory. Check that the same location is used where the task requires it.',
+  'Track address reuse in order. Distinguish first access from repeated or neighboring accesses, and watch how the cache model handles each one.',
+  'Follow dependencies between instructions. Find which operation produces each needed value, then consider whether independent work can keep the pipeline moving.',
+  'Work backward from the requested final state. Check where each input comes from, how the result is calculated, and whether it reaches the required destination.'
+ ];
+ $('hint-label').textContent='Strategy hint';$('hint-text').textContent=hints[chapter];$('brief-hint').textContent='Use the stage goal to choose the specific values and instructions.';$('hint-panel').hidden=false;$('hint-button').setAttribute('aria-expanded','true');$('hint-button').textContent='Hide hint'
 }
+function toggleHint(){if($('hint-panel').hidden){hintsUsed++;if(failedAttempts>=4)showStrongerHint();else if(hintsUsed===1){$('hint-label').textContent='Conceptual nudge';$('hint-text').textContent='';$('brief-hint').textContent=levels[currentLevel].briefHint;$('hint-panel').hidden=false}else{$('hint-label').textContent='Comparable example';$('hint-text').textContent=levels[currentLevel].hint;$('brief-hint').textContent='Adapt the pattern to the values and registers in your goal.';$('hint-panel').hidden=false}$('hint-button').textContent='Hide hint';$('hint-button').setAttribute('aria-expanded','true')}else{$('hint-panel').hidden=true;$('hint-button').setAttribute('aria-expanded','false');$('hint-button').textContent=hintsUsed===1?'Show example hint':'Need a hint?'}}
 $('hint-button').addEventListener('click',toggleHint);
-$('code-editor').addEventListener('input',()=>{edited();updateLines()});
-$('code-editor').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=e.target,s=a.selectionStart;a.setRangeText('    ',s,a.selectionEnd,'end');updateLines()}});
 $('step-back').addEventListener('click',()=>{pause();cycle=Math.max(1,cycle-1);renderMachine()});
 $('step-forward').addEventListener('click',()=>{pause();cycle=Math.min(cycleCount(),cycle+1);renderMachine()});
 $('replay').addEventListener('click',play);
@@ -481,24 +717,32 @@ $('restart-chapter').addEventListener('click',restartChapter);
 $('guide-button').addEventListener('click',()=>$('guide-dialog').showModal());
 $('close-guide').addEventListener('click',()=>$('guide-dialog').close());
 $('guide-dialog').addEventListener('click',event=>{if(event.target===$('guide-dialog'))$('guide-dialog').close()});
+$('objective-button').addEventListener('click',()=>$('objective-dialog').showModal());
+$('close-objective').addEventListener('click',()=>$('objective-dialog').close());
+$('objective-dialog').addEventListener('click',event=>{if(event.target===$('objective-dialog'))$('objective-dialog').close()});
+$('world-score').addEventListener('click',()=>{renderRelicCollection();$('relic-dialog').showModal()});
+$('close-relics').addEventListener('click',()=>$('relic-dialog').close());
+$('relic-dialog').addEventListener('click',event=>{if(event.target===$('relic-dialog'))$('relic-dialog').close()});
 $('sound-toggle').addEventListener('click',()=>setSound(!soundOn));
 function requestRestart(){if(!$('restart-confirm').open){$('restart-confirm').showModal();$('restart-cancel').focus()}}
-function loadChapter(chapter){if(chapter<0||chapter>=progress.unlockedChapters)return;if($('finish-dialog').open)$('finish-dialog').close();currentChapter=chapter;progress.currentChapter=chapter;saveProgress();loadStage(chapterStart(chapter));window.scrollTo({top:0,behavior:'smooth'})}
-function restartChapter(){const chapter=currentChapter;progress.completedByChapter[chapter]=0;progress.currentChapter=chapter;if($('finish-dialog').open)$('finish-dialog').close();saveProgress();robotStop=null;loadStage(chapterStart(chapter));window.scrollTo({top:0,behavior:'smooth'})}
+function loadChapter(chapter){if(chapter<0||chapter>=progress.unlockedChapters)return;if($('finish-dialog').open)$('finish-dialog').close();$('chapter-menu').open=false;currentChapter=chapter;progress.currentChapter=chapter;saveProgress();loadStage(chapterStart(chapter));window.scrollTo({top:0,behavior:'smooth'})}
+function restartChapter(){const chapter=currentChapter,start=chapterStart(chapter);progress.completedByChapter[chapter]=0;progress.currentChapter=chapter;if($('finish-dialog').open)$('finish-dialog').close();saveProgress();robotStop=null;loadStage(start);window.scrollTo({top:0,behavior:'smooth'})}
 function showChapterFinish(chapter){
  currentChapter=chapter;progress.currentChapter=chapter;saveProgress();
  const final=chapter===chapterInfo.length-1;
+ const chapterData=chapterInfo[chapter],chapterStars=progress.starsByStage.slice(chapterStart(chapter),chapterStart(chapter)+stagesPerChapter).reduce((sum,value)=>sum+(Number(value)||0),0);
  $('finish-eyebrow').textContent=final?'ALL CHAPTERS COMPLETE':`CHAPTER ${chapter+1} COMPLETE`;
  $('finish-title').textContent=final?'Congratulations, trailblazer!':`${chapterInfo[chapter].title} complete.`;
-  $('finish-copy').textContent=final?'You completed all 25 stages tracing CPU instructions and data through registers, memory, cache, the ALU, and a pipeline. You can revisit any unlocked chapter or replay this one.':`You finished all five stages in ${chapterInfo[chapter].title}. Continue forward, choose an unlocked chapter, or replay this chapter.`;
- $('finish-count').textContent='05';$('finish-summary-title').textContent=`Five stages · ${chapterInfo[chapter].title}`;$('finish-summary-topic').textContent=chapterInfo[chapter].topic;
+ $('finish-copy').textContent=final?`You completed the whole trail and collected all five relics. You earned ${totalStars()} of 75 stars; revisit any unlocked chapter to improve your score.`:`You cleared all five stages and recovered the ${chapterData.artifact.name}. Continue along the trail or revisit an unlocked chapter to earn more stars.`;
+ $('artifact-icon').textContent=chapterData.artifact.icon;$('artifact-name').textContent=chapterData.artifact.name;
+ $('finish-count').textContent=`${chapterStars}/15`;$('finish-summary-title').textContent=`Trail stars · ${chapterData.title}`;$('finish-summary-topic').textContent=chapterData.topic;
  const next=$('continue-chapter');next.hidden=final;next.textContent=`Continue to Chapter ${chapter+2} →`;
  $('unlocked-chapters').innerHTML=`<span class="chapter-picker-label">CHOOSE AN UNLOCKED CHAPTER</span><div>${Array.from({length:progress.unlockedChapters},(_,i)=>`<button class="chapter-choice ${i===chapter?'current':''}" type="button" data-chapter="${i}" ${i===chapter?'aria-current="true"':''}>Chapter ${i+1}<small>${chapterInfo[i].title}</small></button>`).join('')}</div>`;
  $('unlocked-chapters').querySelectorAll('[data-chapter]').forEach(button=>button.addEventListener('click',()=>loadChapter(Number(button.dataset.chapter))));
  $('restart-chapter').textContent=`Restart Chapter ${chapter+1}`;
  if(!$('finish-dialog').open)$('finish-dialog').showModal();
 }
-function restartGame(){progress={completedByChapter:[0,0,0,0,0],unlockedChapters:1,currentChapter:0};saveProgress();if($('restart-confirm').open)$('restart-confirm').close();if($('finish-dialog').open)$('finish-dialog').close();robotStop=null;loadStage(0);window.scrollTo({top:0})}
+function restartGame(){progress={completedByChapter:[0,0,0,0,0],unlockedChapters:1,currentChapter:0,markers:{},starsByStage:Array(levels.length).fill(0),artifacts:[]};saveProgress();if($('restart-confirm').open)$('restart-confirm').close();if($('finish-dialog').open)$('finish-dialog').close();robotStop=null;loadStage(0);window.scrollTo({top:0})}
 $('restart-top').addEventListener('click',requestRestart);
 $('restart-cancel').addEventListener('click',()=>$('restart-confirm').close());
 $('restart-confirm-button').addEventListener('click',restartGame);
